@@ -1,4 +1,5 @@
 import type { SchedulingRole } from '../../types/lines';
+import { useTranslation } from 'react-i18next';
 
 // One small icon standing in for role_kind everywhere a role name is shown on the grid
 // (filled assignment cards and unfilled/open slot buttons alike) - color alone (e.g.
@@ -8,6 +9,7 @@ import type { SchedulingRole } from '../../types/lines';
 // "a machine" vs. "a task to tick off") difference at a glance than two small geometric
 // outlines (square/diamond) ever were.
 export function RoleKindIcon({ roleKind, tone }: { roleKind: SchedulingRole['role_kind']; tone?: string }) {
+  const { t } = useTranslation();
   const isSecondaryTask = roleKind === 'secondary_task';
 
   return (
@@ -15,7 +17,7 @@ export function RoleKindIcon({ roleKind, tone }: { roleKind: SchedulingRole['rol
       className={`fa-solid ${isSecondaryTask ? 'fa-list-check' : 'fa-gear'} shrink-0 text-[10px] ${
         tone ?? (isSecondaryTask ? 'text-x-gold-dark' : 'text-slate-500')
       }`}
-      title={isSecondaryTask ? 'Secondary task' : 'Station'}
+      title={t(`roles.role_kind.${roleKind}`)}
     />
   );
 }

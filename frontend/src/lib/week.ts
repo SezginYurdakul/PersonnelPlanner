@@ -1,6 +1,7 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { WeekStartDay } from '../types/company-settings';
+import i18n from './i18n';
 
 dayjs.extend(isoWeek);
 
@@ -35,7 +36,7 @@ export function isoWeekNumber(weekStartDate: string): number {
 export function formatWeekLabel(weekStartDate: string): string {
   const start = dayjs(weekStartDate);
   const end = start.add(6, 'day');
-  return `Week ${isoWeekNumber(weekStartDate)} (${start.format('D MMM')} - ${end.format('D MMM')})`;
+  return `${i18n.t('dashboard.planning_calendar.week', { week: isoWeekNumber(weekStartDate) })} (${start.format('D MMM')} - ${end.format('D MMM')})`;
 }
 
 /**

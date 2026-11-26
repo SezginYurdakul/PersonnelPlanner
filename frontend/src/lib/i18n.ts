@@ -1,6 +1,8 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import dayjs from 'dayjs';
+import { config as zodConfig } from 'zod';
+import { en as zodEn, es as zodEs, nl as zodNl, ro as zodRo, tr as zodTr, uk as zodUk } from 'zod/locales';
 import 'dayjs/locale/tr';
 import 'dayjs/locale/nl';
 import 'dayjs/locale/es';
@@ -29,6 +31,9 @@ export const LOCALE_NAMES: Record<SupportedLocale, string> = {
 
 const STORAGE_KEY = 'locale';
 
+// Form validation messages (zod) in the same language as the UI.
+const ZOD_LOCALES: Record<SupportedLocale, typeof zodEn> = { en: zodEn, tr: zodTr, nl: zodNl, es: zodEs, ro: zodRo, uk: zodUk };
+
 export function isSupportedLocale(value: unknown): value is SupportedLocale {
   return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value);
 }
@@ -52,10 +57,11 @@ function initialLocale(): SupportedLocale {
   return browserLocale ?? 'en';
 }
 
-// Dates (dayjs) and the page's lang attribute follow the UI language, and the choice is
-// remembered on this device for the login page.
+// Dates (dayjs), form validation messages and the page's lang attribute follow the UI
+// language, and the choice is remembered on this device for the login page.
 i18n.on('languageChanged', (language) => {
   dayjs.locale(language);
+  zodConfig((isSupportedLocale(language) ? ZOD_LOCALES[language] : zodEn)());
   document.documentElement.lang = language;
   try {
     window.localStorage.setItem(STORAGE_KEY, language);

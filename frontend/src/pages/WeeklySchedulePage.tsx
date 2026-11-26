@@ -9,6 +9,7 @@ import { NewPlanForm } from '../features/scheduling/NewPlanForm';
 import { WeeklyScheduleGrid } from '../features/scheduling/WeeklyScheduleGrid';
 import { fetchCompanySettings } from '../features/company-settings/api';
 import { getWeekStart, formatWeekLabel } from '../lib/week';
+import { useTranslation } from 'react-i18next';
 
 interface NavigationState {
   weekStartDate?: string;
@@ -16,6 +17,7 @@ interface NavigationState {
 }
 
 export function WeeklySchedulePage() {
+  const { t } = useTranslation();
   const { data: companySettings } = useQuery({
     queryKey: ['company-settings'],
     queryFn: fetchCompanySettings,
@@ -59,7 +61,7 @@ export function WeeklySchedulePage() {
   return (
     <AppLayout>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-extrabold tracking-tight text-x-brown">Weekly Schedule</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-x-brown">{t('nav.schedule')}</h1>
         {weekStartDate && (
           <div className="flex items-center gap-4">
             <span className="text-sm font-semibold text-slate-600">{formatWeekLabel(weekStartDate)}</span>

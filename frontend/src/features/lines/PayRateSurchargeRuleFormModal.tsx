@@ -93,7 +93,7 @@ export function PayRateSurchargeRuleFormModal({
           ))}
         </div>
         {errors.days_of_week && (
-          <p className="mb-2 text-sm text-red-600">{t('pay_rate_rules.days_of_week')} is required</p>
+          <p className="mb-2 text-sm text-red-600">{t('common.field_required', { field: t('pay_rate_rules.days_of_week') })}</p>
         )}
 
         <div className="mb-3 grid grid-cols-2 gap-3">

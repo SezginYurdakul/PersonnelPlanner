@@ -52,7 +52,7 @@ export function LoginPage() {
               BAKKERIJ X
             </span>
             <span className="block text-[10px] font-semibold uppercase tracking-widest text-amber-700/80">
-              Personeelsplanning
+              {t('app.subtitle')}
             </span>
           </div>
         </div>

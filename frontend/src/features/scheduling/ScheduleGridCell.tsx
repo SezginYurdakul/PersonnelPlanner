@@ -3,6 +3,8 @@ import { Badge } from '../../components/ui/Badge';
 import type { ShiftAssignment, UnfilledSlot } from '../../types/scheduling';
 import { EmployeeAssignmentGroup } from './EmployeeAssignmentGroup';
 import { RoleKindIcon } from './RoleKindIcon';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../lib/i18n';
 
 interface ScheduleGridCellProps {
   lineId: number;
@@ -16,10 +18,10 @@ interface ScheduleGridCellProps {
 
 function unfilledTooltip(slot: UnfilledSlot): string {
   if (slot.reason) return slot.reason;
-  if (slot.alternatives.length === 0) return 'No candidates found for this role.';
+  if (slot.alternatives.length === 0) return i18n.t('scheduling.slot.no_candidates');
   const unavailable = slot.alternatives.filter((c) => !c.qualified || c.violates_employee_constraint).length;
   const ruleViolations = slot.alternatives.filter((c) => c.qualified && !c.rule_compliant).length;
-  return `${slot.alternatives.length} considered - ${unavailable} unqualified/unavailable, ${ruleViolations} rule violations.`;
+  return i18n.t('scheduling.slot.considered', { count: slot.alternatives.length, unavailable, ruleViolations });
 }
 
 interface UnfilledSlotButtonProps {
@@ -36,6 +38,7 @@ interface UnfilledSlotButtonProps {
 // list - clicking still works exactly as before (the drag activation distance from
 // WeeklyScheduleGrid's PointerSensor keeps a plain click from being swallowed as a drag).
 function UnfilledSlotButton({ slot, lineId, shiftPatternId, workDate, tone, onClick }: UnfilledSlotButtonProps) {
+  const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `unfilled-${lineId}-${shiftPatternId}-${workDate}-${slot.role.id}`,
     data: { unfilledSlot: slot },
@@ -61,10 +64,10 @@ function UnfilledSlotButton({ slot, lineId, shiftPatternId, workDate, tone, onCl
       </span>
       <Badge tone={isBlocking ? 'danger' : 'warning'}>
         {slot.missing_count > 1
-          ? `${isBlocking ? 'Unfilled' : 'Open'} (${slot.missing_count})`
+          ? `${isBlocking ? t('scheduling.slot.unfilled') : t('scheduling.slot.open')} (${slot.missing_count})`
           : isBlocking
-            ? 'Unfilled'
-            : 'Open'}
+            ? t('scheduling.slot.unfilled')
+            : t('scheduling.slot.open')}
       </Badge>
     </button>
   );
@@ -79,6 +82,7 @@ export function ScheduleGridCell({
   onSlotClick,
   onAssignmentClick,
 }: ScheduleGridCellProps) {
+  const { t } = useTranslation();
   const cellId = `cell-${lineId}-${shiftPatternId}-${workDate}`;
   const { setNodeRef, isOver } = useDroppable({
     id: cellId,
@@ -152,7 +156,7 @@ export function ScheduleGridCell({
           onClick={() => onSlotClick({ lineId, shiftPatternId, workDate })}
           className="flex h-full min-h-[56px] w-full items-center justify-center rounded-lg text-[11px] text-slate-300 hover:bg-x-warmbg hover:text-slate-400"
         >
-          vrij
+          {t('scheduling.slot.free')}
         </button>
       )}
     </div>

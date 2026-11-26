@@ -8,6 +8,7 @@ import { TimeSelect } from '../../components/ui/TimeSelect';
 import type { Candidate, RankingMode } from '../../types/scheduling';
 import { fetchAlternativeCandidates } from './api';
 import { CandidateLoad } from './CandidateLoad';
+import { useTranslation } from 'react-i18next';
 
 interface AlternativeCandidatesPanelProps {
   scheduleId: number;
@@ -61,6 +62,7 @@ export function AlternativeCandidatesPanel({
   standardEndTime,
   onUpdateTime,
 }: AlternativeCandidatesPanelProps) {
+  const { t } = useTranslation();
   const [pendingOverride, setPendingOverride] = useState<{ candidate: Candidate; mode: 'replace' | 'add' } | null>(
     null,
   );
@@ -97,7 +99,7 @@ export function AlternativeCandidatesPanel({
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
       <Card className="max-h-[80vh] w-full max-w-lg overflow-y-auto">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-x-brown">Who else could go here?</h3>
+          <h3 className="text-base font-extrabold text-x-brown">{t('scheduling.who_else.title')}</h3>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">
             <i className="fa-solid fa-xmark" />
           </button>
@@ -110,7 +112,7 @@ export function AlternativeCandidatesPanel({
             onClick={() => setPendingRemove(true)}
           >
             <i className="fa-solid fa-trash mr-1.5" />
-            Remove assignment
+            {t('scheduling.who_else.remove')}
           </Button>
         )}
 
@@ -119,7 +121,7 @@ export function AlternativeCandidatesPanel({
             {isEditingTime ? (
               <>
                 <label className="mb-2 block text-xs font-semibold text-slate-600">
-                  Custom start / end time for this person
+                  {t('scheduling.who_else.custom_time_label')}
                 </label>
                 <div className="mb-3 flex items-center gap-3">
                   <TimeSelect value={editStartsAt} onChange={setEditStartsAt} />
@@ -134,7 +136,7 @@ export function AlternativeCandidatesPanel({
                       setIsEditingTime(false);
                     }}
                   >
-                    Save time
+                    {t('scheduling.who_else.save_time')}
                   </Button>
                   {hasCustomTime && (
                     <Button
@@ -145,11 +147,11 @@ export function AlternativeCandidatesPanel({
                         setIsEditingTime(false);
                       }}
                     >
-                      Reset to standard
+                      {t('scheduling.who_else.reset_time')}
                     </Button>
                   )}
                   <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => setIsEditingTime(false)}>
-                    Cancel
+                    {t('common.cancel')}
                   </Button>
                 </div>
               </>
@@ -161,7 +163,9 @@ export function AlternativeCandidatesPanel({
               >
                 <span>
                   <i className="fa-solid fa-clock mr-1.5" />
-                  {hasCustomTime ? `Custom time: ${toHm(startsAt)}–${toHm(endsAt)}` : 'Use a custom start/end time'}
+                  {hasCustomTime
+                    ? t('scheduling.who_else.custom_time', { from: toHm(startsAt), to: toHm(endsAt) })
+                    : t('scheduling.who_else.use_custom_time')}
                 </span>
                 <i className="fa-solid fa-chevron-right" />
               </button>
@@ -169,7 +173,7 @@ export function AlternativeCandidatesPanel({
           </div>
         )}
 
-        {isLoading && <p className="text-sm text-slate-500">Loading candidates…</p>}
+        {isLoading && <p className="text-sm text-slate-500">{t('scheduling.loading_candidates')}</p>}
 
         <ul className="space-y-2">
           {candidates?.map((candidate) => (
@@ -183,10 +187,10 @@ export function AlternativeCandidatesPanel({
                 </p>
                 <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
                   <CandidateLoad candidate={candidate} rankingMode={rankingMode} />
-                  {!candidate.qualified && <Badge tone="warning">Not qualified</Badge>}
-                  {candidate.qualified && !candidate.rule_compliant && <Badge tone="danger">Rule violation</Badge>}
+                  {!candidate.qualified && <Badge tone="warning">{t('scheduling.badge.not_qualified')}</Badge>}
+                  {candidate.qualified && !candidate.rule_compliant && <Badge tone="danger">{t('scheduling.badge.rule_violation')}</Badge>}
                   {candidate.qualified && candidate.rule_compliant && candidate.violates_employee_constraint && (
-                    <Badge tone="warning">{candidate.exclusion_reason ?? 'Constraint'}</Badge>
+                    <Badge tone="warning">{candidate.exclusion_reason ?? t('scheduling.badge.constraint')}</Badge>
                   )}
                 </div>
                 {candidate.exclusion_reason && (
@@ -199,7 +203,7 @@ export function AlternativeCandidatesPanel({
                   className="px-3 py-1.5 text-xs"
                   onClick={() => handlePick(candidate, hasExistingAssignment ? 'replace' : 'add')}
                 >
-                  {hasExistingAssignment ? 'Replace' : 'Assign'}
+                  {hasExistingAssignment ? t('scheduling.who_else.replace') : t('scheduling.assign')}
                 </Button>
                 {hasExistingAssignment && (
                   <Button
@@ -207,7 +211,7 @@ export function AlternativeCandidatesPanel({
                     className="px-3 py-1.5 text-xs"
                     onClick={() => handlePick(candidate, 'add')}
                   >
-                    Add as extra
+                    {t('scheduling.who_else.add_extra')}
                   </Button>
                 )}
               </div>
@@ -218,13 +222,14 @@ export function AlternativeCandidatesPanel({
 
       {pendingOverride && (
         <ConfirmDialog
-          title="Assign anyway?"
-          message={`${pendingOverride.candidate.employee.first_name} ${pendingOverride.candidate.employee.last_name} ${
-            !pendingOverride.candidate.qualified
-              ? 'is not qualified for this role.'
-              : pendingOverride.candidate.exclusion_reason ?? 'would violate a rule.'
-          } Assign anyway?`}
-          confirmLabel="Assign anyway"
+          title={t('scheduling.override.title')}
+          message={t('scheduling.override.message', {
+            name: `${pendingOverride.candidate.employee.first_name} ${pendingOverride.candidate.employee.last_name}`,
+            reason: !pendingOverride.candidate.qualified
+              ? t('scheduling.override.not_qualified')
+              : (pendingOverride.candidate.exclusion_reason ?? t('scheduling.override.rule')),
+          })}
+          confirmLabel={t('scheduling.override.confirm')}
           danger
           onCancel={() => setPendingOverride(null)}
           onConfirm={() => {
@@ -236,9 +241,9 @@ export function AlternativeCandidatesPanel({
 
       {pendingRemove && (
         <ConfirmDialog
-          title="Remove this assignment?"
-          message="This person will no longer be scheduled for this role in this shift."
-          confirmLabel="Remove"
+          title={t('scheduling.remove_confirm.title')}
+          message={t('scheduling.remove_confirm.message')}
+          confirmLabel={t('scheduling.remove_confirm.confirm')}
           danger
           onCancel={() => setPendingRemove(false)}
           onConfirm={() => {

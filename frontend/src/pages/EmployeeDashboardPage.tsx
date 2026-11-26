@@ -135,7 +135,10 @@ export function EmployeeDashboardPage() {
               <div className="flex justify-between">
                 <dt className="text-slate-500">{t('employee_dashboard.contracted_hours')}</dt>
                 <dd className="font-semibold text-x-brown">
-                  {profile.employment_term.min_weekly_hours}–{profile.employment_term.max_weekly_hours}h / wk
+                  {t('employee_dashboard.hours_per_week', {
+                    min: profile.employment_term.min_weekly_hours,
+                    max: profile.employment_term.max_weekly_hours,
+                  })}
                 </dd>
               </div>
             )}

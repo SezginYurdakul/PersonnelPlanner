@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router-dom';
 import { InstallPrompt } from '../components/InstallPrompt';
 import { completeInvitation } from '../features/auth/api';
 import { SUPPORTED_LOCALES } from '../lib/i18n';
+import i18n from '../lib/i18n';
 
 const schema = z
   .object({
@@ -16,7 +17,7 @@ const schema = z
     locale: z.enum(SUPPORTED_LOCALES),
   })
   .refine((values) => values.password === values.password_confirmation, {
-    message: 'Passwords do not match',
+    error: () => i18n.t('complete_invitation.passwords_mismatch'),
     path: ['password_confirmation'],
   });
 

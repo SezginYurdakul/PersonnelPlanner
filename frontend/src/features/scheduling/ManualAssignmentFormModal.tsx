@@ -7,6 +7,7 @@ import { TimeSelect } from '../../components/ui/TimeSelect';
 import type { Candidate, RankingMode } from '../../types/scheduling';
 import { fetchAlternativeCandidates } from './api';
 import { CandidateLoad } from './CandidateLoad';
+import { useTranslation } from 'react-i18next';
 
 export interface TimeOverride {
   startsAt: string;
@@ -56,6 +57,7 @@ export function ManualAssignmentFormModal({
   onClose,
   onAssign,
 }: ManualAssignmentFormModalProps) {
+  const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
   const [pendingOverride, setPendingOverride] = useState<Candidate | null>(null);
   const [overrideHours, setOverrideHours] = useState(false);
@@ -124,7 +126,7 @@ export function ManualAssignmentFormModal({
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-lg rounded-2xl border border-x-border bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-x-brown">Assign — {roleName}</h3>
+          <h3 className="text-base font-extrabold text-x-brown">{t('scheduling.assign_form.title', { role: roleName })}</h3>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">
             <i className="fa-solid fa-xmark" />
           </button>
@@ -132,13 +134,13 @@ export function ManualAssignmentFormModal({
 
         <label className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-600">
           <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-          Show all employees (including unqualified)
+          {t('scheduling.assign_form.show_all')}
         </label>
 
         {lineOptions && lineOptions.length > 1 && (
           <div className="mb-4">
             <label className="mb-1 block text-xs font-semibold text-slate-600">
-              Anchor to line&apos;s shift hours
+              {t('scheduling.assign_form.anchor_line')}
             </label>
             <select
               className="w-full rounded border border-slate-300 px-2 py-1.5 text-sm"
@@ -156,7 +158,7 @@ export function ManualAssignmentFormModal({
 
         {hoursRequired ? (
           <div className="mb-4">
-            <label className="mb-1 block text-xs font-semibold text-slate-600">Start / end time</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">{t('scheduling.assign_form.start_end')}</label>
             <div className="flex items-center gap-3">
               <TimeSelect value={startsAt} onChange={setStartsAt} />
               <span className="text-sm text-slate-400">–</span>
@@ -167,7 +169,7 @@ export function ManualAssignmentFormModal({
           <>
             <label className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
               <input type="checkbox" checked={overrideHours} onChange={(e) => setOverrideHours(e.target.checked)} />
-              Override shift hours for this line/assignment
+              {t('scheduling.assign_form.override_hours')}
             </label>
             {overrideHours && (
               <div className="mb-4 flex items-center gap-3">
@@ -179,7 +181,7 @@ export function ManualAssignmentFormModal({
           </>
         )}
 
-        {isLoading && <p className="text-sm text-slate-500">Loading candidates…</p>}
+        {isLoading && <p className="text-sm text-slate-500">{t('scheduling.loading_candidates')}</p>}
 
         <ul className="max-h-80 space-y-2 overflow-y-auto">
           {visibleCandidates?.map((candidate) => (
@@ -193,10 +195,10 @@ export function ManualAssignmentFormModal({
                 </p>
                 <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
                   <CandidateLoad candidate={candidate} rankingMode={rankingMode} />
-                  {!candidate.qualified && <Badge tone="warning">Requires override</Badge>}
-                  {candidate.qualified && !candidate.rule_compliant && <Badge tone="danger">Rule violation</Badge>}
+                  {!candidate.qualified && <Badge tone="warning">{t('scheduling.badge.requires_override')}</Badge>}
+                  {candidate.qualified && !candidate.rule_compliant && <Badge tone="danger">{t('scheduling.badge.rule_violation')}</Badge>}
                   {candidate.qualified && candidate.rule_compliant && candidate.violates_employee_constraint && (
-                    <Badge tone="warning">{candidate.exclusion_reason ?? 'Constraint'}</Badge>
+                    <Badge tone="warning">{candidate.exclusion_reason ?? t('scheduling.badge.constraint')}</Badge>
                   )}
                 </div>
               </div>
@@ -206,7 +208,7 @@ export function ManualAssignmentFormModal({
                 disabled={hoursMissing}
                 onClick={() => handlePick(candidate)}
               >
-                Assign
+                {t('scheduling.assign')}
               </Button>
             </li>
           ))}
@@ -215,13 +217,14 @@ export function ManualAssignmentFormModal({
 
       {pendingOverride && (
         <ConfirmDialog
-          title="Assign anyway?"
-          message={`${pendingOverride.employee.first_name} ${pendingOverride.employee.last_name} ${
-            !pendingOverride.qualified
-              ? 'is not qualified for this role.'
-              : pendingOverride.exclusion_reason ?? 'would violate a rule.'
-          } Assign anyway?`}
-          confirmLabel="Assign anyway"
+          title={t('scheduling.override.title')}
+          message={t('scheduling.override.message', {
+            name: `${pendingOverride.employee.first_name} ${pendingOverride.employee.last_name}`,
+            reason: !pendingOverride.qualified
+              ? t('scheduling.override.not_qualified')
+              : (pendingOverride.exclusion_reason ?? t('scheduling.override.rule')),
+          })}
+          confirmLabel={t('scheduling.override.confirm')}
           danger
           onCancel={() => setPendingOverride(null)}
           onConfirm={() => {

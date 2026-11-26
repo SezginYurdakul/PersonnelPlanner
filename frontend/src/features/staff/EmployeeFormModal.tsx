@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '../../components/ui/Button';
 import { fetchAgencies } from './api';
 import type { Employee } from '../../types/staff';
+import i18n from '../../lib/i18n';
 
 const schema = z
   .object({
@@ -22,15 +23,15 @@ const schema = z
     is_shift_lead: z.boolean().optional(),
   })
   .refine((v) => v.employee_type !== 'uitzendkracht' || v.agency_id, {
-    message: 'Agency is required for agency staff',
+    error: () => i18n.t('staff.validation.agency_required'),
     path: ['agency_id'],
   })
   .refine((v) => v.pay_type !== 'hourly' || v.hourly_rate !== undefined, {
-    message: 'Hourly rate is required',
+    error: () => i18n.t('staff.validation.hourly_rate_required'),
     path: ['hourly_rate'],
   })
   .refine((v) => v.pay_type !== 'monthly' || v.monthly_salary !== undefined, {
-    message: 'Monthly salary is required',
+    error: () => i18n.t('staff.validation.monthly_salary_required'),
     path: ['monthly_salary'],
   });
 

@@ -67,7 +67,7 @@ export function PlanningCalendar() {
               >
                 <span className="flex min-w-[150px] flex-col text-sm font-bold text-x-brown">
                   <span className="flex items-center gap-2">
-                    Week {week.iso_week}
+                    {t('dashboard.planning_calendar.week', { week: week.iso_week })}
                     {isCurrentWeek && (
                       <span className="rounded-full bg-x-gold px-2 py-0.5 text-[10px] font-bold text-x-brown">
                         {t('dashboard.planning_calendar.today')}

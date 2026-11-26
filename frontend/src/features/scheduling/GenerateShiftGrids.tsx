@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import type { SchedulingRole, SlotType } from '../../types/lines';
 import { RoleKindIcon } from './RoleKindIcon';
 import { roleCellRuns, roleSlotKey, roleSlotRows } from './roleSlots';
+import { useTranslation } from 'react-i18next';
 
 interface GenerateSlotGridProps {
   days: string[];
@@ -16,6 +17,7 @@ interface GenerateSlotGridProps {
  * The generate form's day x shift checkboxes, for a line or one of its stations and tasks.
  */
 export function GenerateSlotGrid({ days, rows, isEnabled, isChecked, onChange }: GenerateSlotGridProps) {
+  const { t } = useTranslation();
   return (
     <table className="text-xs">
       <thead>
@@ -31,7 +33,7 @@ export function GenerateSlotGrid({ days, rows, isEnabled, isChecked, onChange }:
       <tbody>
         {rows.map((slotType) => (
           <tr key={slotType ?? 'flexible'}>
-            <td className="pr-2 capitalize text-slate-600">{slotType ?? 'Flexible'}</td>
+            <td className="pr-2 text-slate-600">{t(`scheduling.slot_short.${slotType ?? 'flexible'}`)}</td>
             {days.map((d) => {
               const isoDay = dayjs(d).isoWeekday();
               return (
@@ -108,6 +110,7 @@ export function GenerateRoleShifts({
   expanded,
   onExpandedChange,
 }: GenerateRoleShiftsProps) {
+  const { t } = useTranslation();
   const isoDays = days.map((d) => dayjs(d).isoWeekday());
   const isEnabled = (isoDay: number, slotType: SlotType | null) => roleCellRuns(isRunning, isoDay, slotType);
   const hasShiftsOff = (role: SchedulingRole) =>
@@ -129,9 +132,11 @@ export function GenerateRoleShifts({
         className="flex items-center gap-2 text-xs font-semibold text-slate-700"
       >
         <i className={`fa-solid fa-chevron-right text-[10px] text-slate-400 transition-transform ${expanded ? 'rotate-90' : ''}`} />
-        Stations &amp; tasks ({roles.length})
+        {t('scheduling.generate.stations_tasks', { count: roles.length })}
         <span className={changedCount > 0 ? 'font-semibold text-amber-700' : 'font-normal text-slate-400'}>
-          {changedCount > 0 ? `· ${changedCount} with shifts left out` : '· on every shift'}
+          {changedCount > 0
+            ? t('scheduling.generate.left_out', { count: changedCount })
+            : t('scheduling.generate.every_shift')}
         </span>
       </button>
 

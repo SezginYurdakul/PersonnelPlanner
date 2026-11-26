@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { updateFairnessWeights } from './api';
 import type { CompanySettings } from '../../types/company-settings';
+import { useTranslation } from 'react-i18next';
 
 const schema = z.object({
   fairness_night_weight: z.coerce.number().min(0).max(99.99),
@@ -22,6 +23,7 @@ type FormInput = z.input<typeof schema>;
 type FormValues = z.output<typeof schema>;
 
 export function FairnessWeightsPanel({ settings }: { settings: CompanySettings }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const {
@@ -61,20 +63,16 @@ export function FairnessWeightsPanel({ settings }: { settings: CompanySettings }
 
   return (
     <Card className="max-w-lg">
-      <h2 className="mb-1 text-base font-extrabold text-x-brown">Fairness Scoring Weights</h2>
+      <h2 className="mb-1 text-base font-extrabold text-x-brown">{t('fairness_settings.title')}</h2>
       <p className="mb-4 text-xs text-slate-500">
-        Super admin only. Multiplies an assignment&apos;s hours when computing each employee&apos;s recent workload
-        (the last 8 approved weeks) - a shift-type weight and a day-type weight are multiplied together, so a Sunday
-        night shift is the heaviest combination. 1.00 means no extra weight. This workload orders the &quot;who else
-        could take this&quot; list for an open slot and decides who gets a secondary task; the roster planner that
-        generates the week has its own settings above.
+        {t('fairness_settings.intro')}
       </p>
 
       <form onSubmit={handleSubmit((values) => mutation.mutate(values))}>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Shift type</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">{t('fairness_settings.shift_type')}</p>
         <div className="mb-4 grid grid-cols-3 gap-3">
           <label className="text-xs font-semibold text-slate-600">
-            Day
+            {t('scheduling.slot_short.day')}
             <input
               type="number"
               step="0.01"
@@ -84,7 +82,7 @@ export function FairnessWeightsPanel({ settings }: { settings: CompanySettings }
             />
           </label>
           <label className="text-xs font-semibold text-slate-600">
-            Afternoon
+            {t('scheduling.slot_short.afternoon')}
             <input
               type="number"
               step="0.01"
@@ -94,7 +92,7 @@ export function FairnessWeightsPanel({ settings }: { settings: CompanySettings }
             />
           </label>
           <label className="text-xs font-semibold text-slate-600">
-            Night
+            {t('scheduling.slot_short.night')}
             <input
               type="number"
               step="0.01"
@@ -105,10 +103,10 @@ export function FairnessWeightsPanel({ settings }: { settings: CompanySettings }
           </label>
         </div>
 
-        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Day type</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">{t('fairness_settings.day_type')}</p>
         <div className="mb-4 grid grid-cols-3 gap-3">
           <label className="text-xs font-semibold text-slate-600">
-            Weekday
+            {t('fairness_settings.weekday')}
             <input
               type="number"
               step="0.01"
@@ -118,7 +116,7 @@ export function FairnessWeightsPanel({ settings }: { settings: CompanySettings }
             />
           </label>
           <label className="text-xs font-semibold text-slate-600">
-            Saturday
+            {t('fairness_settings.saturday')}
             <input
               type="number"
               step="0.01"
@@ -128,7 +126,7 @@ export function FairnessWeightsPanel({ settings }: { settings: CompanySettings }
             />
           </label>
           <label className="text-xs font-semibold text-slate-600">
-            Sunday
+            {t('company_settings.sunday')}
             <input
               type="number"
               step="0.01"
@@ -143,18 +141,16 @@ export function FairnessWeightsPanel({ settings }: { settings: CompanySettings }
           <label className="flex items-start gap-2 text-xs font-semibold text-slate-600">
             <input type="checkbox" className="mt-0.5" {...register('role_rotation_enabled')} />
             <span>
-              Role rotation
+              {t('fairness_settings.role_rotation')}
               <span className="mt-0.5 block font-normal text-slate-500">
-                When on, a secondary task (silo watch and the like) goes to whoever working that shift has done it
-                least recently, before the workload above decides. Turn off if this factory wants one person to
-                keep the same task.
+                {t('fairness_settings.role_rotation_help')}
               </span>
             </span>
           </label>
         </div>
 
         <Button type="submit" disabled={isSubmitting}>
-          Save
+          {t('common.save')}
         </Button>
       </form>
     </Card>

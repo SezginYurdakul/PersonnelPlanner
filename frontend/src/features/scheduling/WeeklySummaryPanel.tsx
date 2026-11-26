@@ -5,6 +5,8 @@ import { Card } from '../../components/ui/Card';
 import { fetchEmployees } from '../staff/api';
 import type { ShiftAssignment } from '../../types/scheduling';
 import type { SlotType } from '../../types/lines';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../lib/i18n';
 
 interface WeeklySummaryPanelProps {
   assignments: ShiftAssignment[];
@@ -16,11 +18,11 @@ type SummaryType = SlotType | 'flexible';
 // Same order as the grid's rows (00-08, 08-16, 16-24), flexible-hours roles last.
 const SUMMARY_TYPES: SummaryType[] = ['night', 'day', 'afternoon', 'flexible'];
 
-const TYPE_STYLES: Record<SummaryType, { label: string; badge: string; icon: string }> = {
-  night: { label: 'Night', badge: 'bg-indigo-100 text-indigo-800', icon: 'fa-moon' },
-  day: { label: 'Day', badge: 'bg-amber-100 text-amber-800', icon: 'fa-sun' },
-  afternoon: { label: 'Afternoon', badge: 'bg-orange-100 text-orange-800', icon: 'fa-cloud-sun' },
-  flexible: { label: 'Flexible', badge: 'bg-slate-100 text-slate-700', icon: 'fa-clock' },
+const TYPE_STYLES: Record<SummaryType, { badge: string; icon: string }> = {
+  night: { badge: 'bg-indigo-100 text-indigo-800', icon: 'fa-moon' },
+  day: { badge: 'bg-amber-100 text-amber-800', icon: 'fa-sun' },
+  afternoon: { badge: 'bg-orange-100 text-orange-800', icon: 'fa-cloud-sun' },
+  flexible: { badge: 'bg-slate-100 text-slate-700', icon: 'fa-clock' },
 };
 
 interface SummaryRow {
@@ -78,7 +80,7 @@ function mergedMinutes(ranges: [number, number][]): number {
 }
 
 function formatHours(minutes: number): string {
-  return `${Number((minutes / 60).toFixed(1))}h`;
+  return i18n.t('common.hours_value', { value: Number((minutes / 60).toFixed(1)) });
 }
 
 /**
@@ -86,6 +88,7 @@ function formatHours(minutes: number): string {
  * and in total against the contract - closed by default so it doesn't push the grid down.
  */
 export function WeeklySummaryPanel({ assignments, days }: WeeklySummaryPanelProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   // Only needed for the contract column and for listing active staff with no hours yet,
@@ -173,9 +176,9 @@ export function WeeklySummaryPanel({ assignments, days }: WeeklySummaryPanelProp
         className="flex w-full items-center justify-between text-left"
       >
         <span>
-          <span className="block text-sm font-extrabold text-x-brown">Weekly Summary</span>
+          <span className="block text-sm font-extrabold text-x-brown">{t('scheduling.summary.title')}</span>
           <span className="text-xs text-slate-500">
-            {assignedCount} people scheduled · {formatHours(weekMinutes)} in total
+            {t('scheduling.summary.subtitle', { count: assignedCount, hours: formatHours(weekMinutes) })}
           </span>
         </span>
         <i className={`fa-solid fa-chevron-down text-xs text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -186,7 +189,7 @@ export function WeeklySummaryPanel({ assignments, days }: WeeklySummaryPanelProp
           <table className="w-full border-collapse text-xs">
             <thead>
               <tr className="text-left font-bold uppercase text-slate-500">
-                <th className="border-b border-x-border p-2">Employee</th>
+                <th className="border-b border-x-border p-2">{t('scheduling.summary.employee')}</th>
                 {days.map((day) => (
                   <th key={day} className="border-b border-x-border p-2 text-center">
                     {dayjs(day).format('ddd')}
@@ -194,11 +197,11 @@ export function WeeklySummaryPanel({ assignments, days }: WeeklySummaryPanelProp
                 ))}
                 {typesInWeek.map((type) => (
                   <th key={type} className="border-b border-x-border p-2 text-right">
-                    {TYPE_STYLES[type].label}
+                    {t(`scheduling.slot_short.${type}`)}
                   </th>
                 ))}
-                <th className="border-b border-x-border p-2 text-right">Total</th>
-                <th className="border-b border-x-border p-2 text-right">Contract</th>
+                <th className="border-b border-x-border p-2 text-right">{t('scheduling.summary.total')}</th>
+                <th className="border-b border-x-border p-2 text-right">{t('scheduling.summary.contract')}</th>
               </tr>
             </thead>
             <tbody>
@@ -216,7 +219,7 @@ export function WeeklySummaryPanel({ assignments, days }: WeeklySummaryPanelProp
                           {SUMMARY_TYPES.filter((type) => row.typesByDay.get(day)?.has(type)).map((type) => (
                             <span
                               key={type}
-                              title={TYPE_STYLES[type].label}
+                              title={t(`scheduling.slot_short.${type}`)}
                               className={`inline-flex h-6 w-6 items-center justify-center rounded-md ${TYPE_STYLES[type].badge}`}
                             >
                               <i className={`fa-solid ${TYPE_STYLES[type].icon} text-[10px]`} />
@@ -240,8 +243,8 @@ export function WeeklySummaryPanel({ assignments, days }: WeeklySummaryPanelProp
                     <td className="whitespace-nowrap border-b border-x-border p-2 text-right tabular-nums text-slate-400">
                       {row.contract
                         ? row.contract.min != null && row.contract.min !== row.contract.max
-                          ? `${row.contract.min}–${row.contract.max}h`
-                          : `${row.contract.max}h`
+                          ? t('common.hours_value', { value: `${row.contract.min}–${row.contract.max}` })
+                          : t('common.hours_value', { value: row.contract.max })
                         : '–'}
                     </td>
                   </tr>
@@ -250,8 +253,7 @@ export function WeeklySummaryPanel({ assignments, days }: WeeklySummaryPanelProp
             </tbody>
           </table>
           <p className="mt-3 text-[11px] text-slate-400">
-            Hours count overlapping tasks on the same shift once. Totals below the contract minimum are amber, above the
-            maximum red.
+            {t('scheduling.summary.footnote')}
           </p>
         </div>
       )}

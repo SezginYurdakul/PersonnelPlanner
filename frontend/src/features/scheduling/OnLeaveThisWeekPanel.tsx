@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { Card } from '../../components/ui/Card';
 import { fetchLeaveRequests } from '../leave/api';
+import { useTranslation } from 'react-i18next';
 
 interface OnLeaveThisWeekPanelProps {
   weekStartDate: string;
@@ -13,6 +14,7 @@ interface OnLeaveThisWeekPanelProps {
  * cell for someone not assigned anywhere that day (ProjectPlan.md §10A.2 point 3).
  */
 export function OnLeaveThisWeekPanel({ weekStartDate }: OnLeaveThisWeekPanelProps) {
+  const { t } = useTranslation();
   const weekEnd = dayjs(weekStartDate).add(6, 'day').format('YYYY-MM-DD');
 
   const { data: leaveRequests } = useQuery({
@@ -30,7 +32,7 @@ export function OnLeaveThisWeekPanel({ weekStartDate }: OnLeaveThisWeekPanelProp
 
   return (
     <Card>
-      <h3 className="mb-3 text-sm font-extrabold text-x-brown">On Leave This Week</h3>
+      <h3 className="mb-3 text-sm font-extrabold text-x-brown">{t('scheduling.on_leave_title')}</h3>
       <ul className="space-y-2">
         {thisWeek.map((request) => (
           <li key={request.id} className="flex items-center justify-between text-xs">

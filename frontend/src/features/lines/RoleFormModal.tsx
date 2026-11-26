@@ -8,6 +8,7 @@ import { isAxiosError } from 'axios';
 import { Button } from '../../components/ui/Button';
 import { fetchLines, fetchRoles } from './api';
 import type { SchedulingRole } from '../../types/lines';
+import i18n from '../../lib/i18n';
 
 const optionalId = z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().optional());
 const optionalAttachmentType = z.preprocess(
@@ -28,11 +29,11 @@ const schema = z
     fairness_weight: z.coerce.number().min(0.1).max(9.99).optional(),
   })
   .refine((v) => v.role_kind !== 'secondary_task' || v.attachment_type, {
-    message: 'Attachment is required for secondary tasks',
+    error: () => i18n.t('roles.validation.attachment_required'),
     path: ['attachment_type'],
   })
   .refine((v) => v.attachment_type !== 'station' || v.attached_station_role_id, {
-    message: 'Station is required',
+    error: () => i18n.t('roles.validation.station_required'),
     path: ['attached_station_role_id'],
   });
 

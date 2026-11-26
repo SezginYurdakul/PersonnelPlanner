@@ -5,6 +5,7 @@ import { Card } from '../../components/ui/Card';
 import { fetchEmployees } from '../staff/api';
 import type { TimeClockEntry, TimeClockEntryFilters, TimeClockEntryFormValues } from '../../types/time-attendance';
 import { deleteTimeClockEntry, fetchTimeClockEntries, updateTimeClockEntry } from './api';
+import { useTranslation } from 'react-i18next';
 
 const sourceTone: Record<TimeClockEntry['source'], 'neutral' | 'info' | 'warning'> = {
   import_simple: 'info',
@@ -25,6 +26,7 @@ interface EditState {
 }
 
 export function TimeClockEntryTable() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [filters, setFilters] = useState<TimeClockEntryFilters>({});
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -87,7 +89,7 @@ export function TimeClockEntryTable() {
             setFilters((f) => ({ ...f, employee_id: e.target.value ? Number(e.target.value) : undefined }))
           }
         >
-          <option value="">All employees</option>
+          <option value="">{t('time_attendance.all_employees')}</option>
           {employees?.map((emp) => (
             <option key={emp.id} value={emp.id}>
               {emp.first_name} {emp.last_name}
@@ -100,7 +102,7 @@ export function TimeClockEntryTable() {
           value={filters.date_from ?? ''}
           onChange={(e) => setFilters((f) => ({ ...f, date_from: e.target.value || undefined }))}
         />
-        <span className="text-xs text-slate-400">to</span>
+        <span className="text-xs text-slate-400">{t('reports.to')}</span>
         <input
           type="date"
           className="rounded border border-slate-300 px-2 py-1.5 text-sm"
@@ -110,18 +112,18 @@ export function TimeClockEntryTable() {
       </div>
 
       {isLoading ? (
-        <p className="p-6 text-sm text-slate-500">Loading…</p>
+        <p className="p-6 text-sm text-slate-500">{t('common.loading')}</p>
       ) : entries && entries.length > 0 ? (
         <table className="w-full text-sm">
           <thead className="border-b border-slate-200 text-left text-xs uppercase text-slate-500">
             <tr>
-              <th className="px-4 py-3">Employee</th>
-              <th className="px-4 py-3">Date</th>
-              <th className="px-4 py-3">Clock in</th>
-              <th className="px-4 py-3">Clock out</th>
-              <th className="px-4 py-3">Break (min)</th>
-              <th className="px-4 py-3">Worked (min)</th>
-              <th className="px-4 py-3">Source</th>
+              <th className="px-4 py-3">{t('time_attendance.col.employee')}</th>
+              <th className="px-4 py-3">{t('time_attendance.col.date')}</th>
+              <th className="px-4 py-3">{t('time_attendance.field.clock_in')}</th>
+              <th className="px-4 py-3">{t('time_attendance.field.clock_out')}</th>
+              <th className="px-4 py-3">{t('time_attendance.col.break')}</th>
+              <th className="px-4 py-3">{t('time_attendance.col.worked')}</th>
+              <th className="px-4 py-3">{t('time_attendance.col.source')}</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
@@ -177,7 +179,7 @@ export function TimeClockEntryTable() {
                   </td>
                   <td className="px-4 py-2 text-slate-400">—</td>
                   <td className="px-4 py-2">
-                    <Badge tone="warning">manual</Badge>
+                    <Badge tone="warning">{t('time_attendance.source.manual')}</Badge>
                   </td>
                   <td className="px-4 py-2 text-right">
                     <div className="flex justify-end gap-2">
@@ -186,7 +188,7 @@ export function TimeClockEntryTable() {
                         className="text-xs font-semibold text-emerald-700"
                         onClick={() => saveEdit(entry.id)}
                       >
-                        Save
+                        {t('common.save')}
                       </button>
                       <button
                         type="button"
@@ -196,7 +198,7 @@ export function TimeClockEntryTable() {
                           setEditState(null);
                         }}
                       >
-                        Cancel
+                        {t('common.cancel')}
                       </button>
                     </div>
                   </td>
@@ -216,7 +218,7 @@ export function TimeClockEntryTable() {
                   <td className="px-4 py-3 tabular-nums text-slate-600">{entry.break_minutes}</td>
                   <td className="px-4 py-3 tabular-nums text-slate-600">{entry.worked_minutes}</td>
                   <td className="px-4 py-3">
-                    <Badge tone={sourceTone[entry.source]}>{entry.source}</Badge>
+                    <Badge tone={sourceTone[entry.source]}>{t(`time_attendance.source.${entry.source}`)}</Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-3">
@@ -225,14 +227,14 @@ export function TimeClockEntryTable() {
                         className="text-xs font-semibold text-slate-600 hover:text-slate-900"
                         onClick={() => startEdit(entry)}
                       >
-                        Edit
+                        {t('common.edit')}
                       </button>
                       <button
                         type="button"
                         className="text-xs font-semibold text-rose-600 hover:text-rose-800"
                         onClick={() => deleteMutation.mutate(entry.id)}
                       >
-                        Delete
+                        {t('common.delete')}
                       </button>
                     </div>
                   </td>
@@ -242,7 +244,7 @@ export function TimeClockEntryTable() {
           </tbody>
         </table>
       ) : (
-        <p className="p-6 text-sm text-slate-500">No time clock entries yet.</p>
+        <p className="p-6 text-sm text-slate-500">{t('time_attendance.no_entries')}</p>
       )}
     </Card>
   );

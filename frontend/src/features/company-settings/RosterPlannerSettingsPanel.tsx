@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { updatePlannerSettings } from './api';
 import type { CompanySettings, PlannerSettingsFormValues } from '../../types/company-settings';
+import { useTranslation } from 'react-i18next';
 
 const weight = z.coerce.number().int().min(0).max(10);
 
@@ -38,13 +39,14 @@ function valuesFrom(settings: CompanySettings): PlannerSettingsFormValues {
 }
 
 const WEIGHTS: { name: keyof PlannerSettingsFormValues; label: string }[] = [
-  { name: 'planner_night_weight', label: 'Nights' },
-  { name: 'planner_sunday_weight', label: 'Sundays' },
-  { name: 'planner_saturday_weight', label: 'Saturdays' },
-  { name: 'planner_rotation_break_weight', label: 'Rotation breaks' },
+  { name: 'planner_night_weight', label: 'planner_settings.nights' },
+  { name: 'planner_sunday_weight', label: 'planner_settings.sundays' },
+  { name: 'planner_saturday_weight', label: 'planner_settings.saturdays' },
+  { name: 'planner_rotation_break_weight', label: 'planner_settings.rotation_breaks' },
 ];
 
 export function RosterPlannerSettingsPanel({ settings }: { settings: CompanySettings }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const {
@@ -68,25 +70,20 @@ export function RosterPlannerSettingsPanel({ settings }: { settings: CompanySett
 
   return (
     <Card className="max-w-lg">
-      <h2 className="mb-1 text-base font-extrabold text-x-brown">Roster Planner</h2>
+      <h2 className="mb-1 text-base font-extrabold text-x-brown">{t('planner_settings.title')}</h2>
       <p className="mb-4 text-xs text-slate-500">
-        Super admin only. How the roster planner - the solver that plans shift leads and station operators when you
-        generate a schedule - weighs its goals. Covering every shift it can, one shift type per person per week and
-        filling contract hours always come first; these settings shape everything after that.
+        {t('planner_settings.intro')}
       </p>
 
       <form onSubmit={handleSubmit((values) => mutation.mutate(values))}>
-        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">Fairness weights</p>
+        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">{t('planner_settings.fairness_weights')}</p>
         <p className="mb-2 text-xs text-slate-500">
-          How much an uneven share counts, per shift of difference between the person with the most and the one with
-          the least (rotation breaks: per break). 0 ignores it. With Nights 1 and Sundays 3, one Sunday of difference
-          counts like three nights. Leads are compared with leads, operators with operators, in proportion to their
-          contract hours.
+          {t('planner_settings.fairness_weights_help')}
         </p>
         <div className="mb-4 grid grid-cols-4 gap-3">
           {WEIGHTS.map(({ name, label }) => (
             <label key={name} className="text-xs font-semibold text-slate-600">
-              {label}
+              {t(label)}
               <input
                 type="number"
                 step="1"
@@ -101,19 +98,17 @@ export function RosterPlannerSettingsPanel({ settings }: { settings: CompanySett
 
         <div className="mb-4 border-t border-slate-200 pt-4">
           <label className="text-xs font-semibold text-slate-600">
-            Weekend policy
+            {t('planner_settings.weekend_policy')}
             <select
               className="mt-1 w-full rounded border border-slate-300 px-2 py-1.5 text-sm"
               {...register('planner_weekend_policy')}
             >
-              <option value="fair">Fair - everyone gets an even share of weekends</option>
-              <option value="single_staffed">Single-staffed - as few people on weekend shifts as possible</option>
+              <option value="fair">{t('planner_settings.weekend_fair')}</option>
+              <option value="single_staffed">{t('planner_settings.weekend_single')}</option>
             </select>
           </label>
           <p className="mt-1 text-xs text-slate-500">
-            Fair evens out Sundays and Saturdays first, even if some weekend shifts then get a second person.
-            Single-staffed keeps weekend shifts at their minimum first; whoever availability forces into weekends (for
-            example someone who never works Mondays) then ends up with more of them.
+            {t('planner_settings.weekend_help')}
           </p>
         </div>
 
@@ -121,10 +116,9 @@ export function RosterPlannerSettingsPanel({ settings }: { settings: CompanySett
           <label className="flex items-start gap-2 text-xs font-semibold text-slate-600">
             <input type="checkbox" className="mt-0.5" {...register('planner_rotation_enabled')} />
             <span>
-              Weekly rotation
+              {t('planner_settings.weekly_rotation')}
               <span className="mt-0.5 block font-normal text-slate-500">
-                Next week&apos;s shift type follows this week&apos;s: day, then afternoon, then night, then day again.
-                Someone who can only work one type is never rotated.
+                {t('planner_settings.weekly_rotation_help')}
               </span>
             </span>
           </label>
@@ -132,7 +126,7 @@ export function RosterPlannerSettingsPanel({ settings }: { settings: CompanySett
 
         <div className="mb-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4">
           <label className="text-xs font-semibold text-slate-600">
-            Most leads per shift
+            {t('planner_settings.max_leads')}
             <input
               type="number"
               step="1"
@@ -143,7 +137,7 @@ export function RosterPlannerSettingsPanel({ settings }: { settings: CompanySett
             />
           </label>
           <label className="text-xs font-semibold text-slate-600">
-            Weeks to look ahead
+            {t('planner_settings.horizon')}
             <input
               type="number"
               step="1"
@@ -155,14 +149,13 @@ export function RosterPlannerSettingsPanel({ settings }: { settings: CompanySett
           </label>
         </div>
         <p className="mb-4 text-xs text-slate-500">
-          Each generate plans this many weeks and keeps only the first, so this week&apos;s choices stay fair for the
-          weeks after it. More weeks plan further ahead but make generating slower (8 weeks takes about two minutes).
+          {t('planner_settings.horizon_help')}
         </p>
 
         <Button type="submit" disabled={isSubmitting || mutation.isPending}>
-          Save
+          {t('common.save')}
         </Button>
-        {mutation.isError && <p className="mt-2 text-xs text-red-600">Could not save the planner settings.</p>}
+        {mutation.isError && <p className="mt-2 text-xs text-red-600">{t('planner_settings.save_error')}</p>}
       </form>
     </Card>
   );

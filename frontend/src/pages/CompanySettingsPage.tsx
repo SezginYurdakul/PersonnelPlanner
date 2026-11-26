@@ -10,6 +10,7 @@ import { fetchCompanySettings, updateCompanySettings } from '../features/company
 import { FairnessWeightsPanel } from '../features/company-settings/FairnessWeightsPanel';
 import { RosterPlannerSettingsPanel } from '../features/company-settings/RosterPlannerSettingsPanel';
 import { useAuth } from '../features/auth/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 const schema = z.object({
   annual_leave_min_notice_days: z.coerce.number().int().min(0),
@@ -22,6 +23,7 @@ type FormInput = z.input<typeof schema>;
 type FormValues = z.output<typeof schema>;
 
 export function CompanySettingsPage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isSuperAdmin = user?.roles.includes('super_admin') ?? false;
@@ -67,15 +69,15 @@ export function CompanySettingsPage() {
 
   return (
     <AppLayout>
-      <h1 className="mb-6 text-xl font-extrabold tracking-tight text-x-brown">Company Settings</h1>
+      <h1 className="mb-6 text-xl font-extrabold tracking-tight text-x-brown">{t('nav.company_settings')}</h1>
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-slate-500">{t('common.loading')}</p>
       ) : (
         <Card className="max-w-lg">
           <form onSubmit={handleSubmit(submit)}>
             <label className="mb-1 block text-sm font-semibold text-slate-700">
-              Annual leave minimum notice (days)
+              {t('company_settings.annual_leave_notice')}
             </label>
             <input
               type="number"
@@ -84,14 +86,14 @@ export function CompanySettingsPage() {
               {...register('annual_leave_min_notice_days')}
             />
             <p className="mb-3 text-xs text-slate-400">
-              An employee must submit an annual leave request at least this many days before the start date.
+              {t('company_settings.annual_leave_notice_help')}
             </p>
             {errors.annual_leave_min_notice_days && (
               <p className="mb-2 text-sm text-red-600">{errors.annual_leave_min_notice_days.message}</p>
             )}
 
             <label className="mb-1 block text-sm font-semibold text-slate-700">
-              Shift notice minimum notice (hours)
+              {t('company_settings.shift_notice_notice')}
             </label>
             <input
               type="number"
@@ -100,14 +102,13 @@ export function CompanySettingsPage() {
               {...register('shift_notice_min_notice_hours')}
             />
             <p className="mb-3 text-xs text-slate-400">
-              An employee can only submit a sick or late-arrival notice while their shift is at least this many
-              hours away. Closer than that, they see the emergency contact phone number instead.
+              {t('company_settings.shift_notice_notice_help')}
             </p>
             {errors.shift_notice_min_notice_hours && (
               <p className="mb-2 text-sm text-red-600">{errors.shift_notice_min_notice_hours.message}</p>
             )}
 
-            <label className="mb-1 block text-sm font-semibold text-slate-700">Emergency contact phone</label>
+            <label className="mb-1 block text-sm font-semibold text-slate-700">{t('company_settings.emergency_phone')}</label>
             <input
               type="text"
               placeholder="+31 6 12345678"
@@ -115,21 +116,20 @@ export function CompanySettingsPage() {
               {...register('emergency_contact_phone')}
             />
 
-            <label className="mb-1 block text-sm font-semibold text-slate-700">Week starts on</label>
+            <label className="mb-1 block text-sm font-semibold text-slate-700">{t('company_settings.week_start')}</label>
             <select
               className="mb-1 w-full rounded border border-slate-300 px-3 py-2 text-sm"
               {...register('week_start_day')}
             >
-              <option value="monday">Monday</option>
-              <option value="sunday">Sunday</option>
+              <option value="monday">{t('company_settings.monday')}</option>
+              <option value="sunday">{t('company_settings.sunday')}</option>
             </select>
             <p className="mb-4 text-xs text-slate-400">
-              Determines how weeks are grouped everywhere: the schedule, the dashboard planning calendar, and the
-              employee-facing schedule view.
+              {t('company_settings.week_start_help')}
             </p>
 
             <Button type="submit" disabled={isSubmitting}>
-              Save
+              {t('common.save')}
             </Button>
           </form>
         </Card>

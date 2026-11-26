@@ -1,6 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 import type { ShiftAssignment } from '../../types/scheduling';
 import { RoleKindIcon } from './RoleKindIcon';
+import { useTranslation } from 'react-i18next';
 
 interface ScheduleAssignmentCardProps {
   assignment: ShiftAssignment;
@@ -9,6 +10,7 @@ interface ScheduleAssignmentCardProps {
 }
 
 export function ScheduleAssignmentCard({ assignment, onClick, showName = true }: ScheduleAssignmentCardProps) {
+  const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `assignment-${assignment.id}`,
     data: { assignment },
@@ -54,9 +56,9 @@ export function ScheduleAssignmentCard({ assignment, onClick, showName = true }:
           )
         )}
         {assignment.source === 'manual' ? (
-          <i className="fa-solid fa-hand text-[10px] text-amber-600" title="Manually assigned" />
+          <i className="fa-solid fa-hand text-[10px] text-amber-600" title={t('scheduling.card.manual')} />
         ) : (
-          <i className="fa-solid fa-wand-magic-sparkles text-[10px] text-slate-400" title="Auto-suggested" />
+          <i className="fa-solid fa-wand-magic-sparkles text-[10px] text-slate-400" title={t('scheduling.card.auto')} />
         )}
       </div>
       {showName && assignment.role && (

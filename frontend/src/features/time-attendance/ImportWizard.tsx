@@ -10,27 +10,29 @@ import type {
   SimpleColumnMapping,
 } from '../../types/time-attendance';
 import { commitImport, previewImport } from './api';
+import { useTranslation } from 'react-i18next';
 
 interface ImportWizardProps {
   onImported: (summary: ImportSummary) => void;
 }
 
 const SIMPLE_FIELDS: { key: keyof SimpleColumnMapping; label: string }[] = [
-  { key: 'employee_identifier', label: 'Employee email' },
-  { key: 'work_date', label: 'Work date' },
-  { key: 'clock_in', label: 'Clock in' },
-  { key: 'clock_out', label: 'Clock out' },
-  { key: 'break_minutes', label: 'Break minutes' },
+  { key: 'employee_identifier', label: 'time_attendance.field.employee_email' },
+  { key: 'work_date', label: 'time_attendance.field.work_date' },
+  { key: 'clock_in', label: 'time_attendance.field.clock_in' },
+  { key: 'clock_out', label: 'time_attendance.field.clock_out' },
+  { key: 'break_minutes', label: 'time_attendance.field.break_minutes' },
 ];
 
 const DETAILED_FIELDS: { key: keyof DetailedColumnMapping; label: string }[] = [
-  { key: 'employee_identifier', label: 'Employee email' },
-  { key: 'work_date', label: 'Work date' },
-  { key: 'event_time', label: 'Event time' },
-  { key: 'event_type', label: 'Event type' },
+  { key: 'employee_identifier', label: 'time_attendance.field.employee_email' },
+  { key: 'work_date', label: 'time_attendance.field.work_date' },
+  { key: 'event_time', label: 'time_attendance.field.event_time' },
+  { key: 'event_type', label: 'time_attendance.field.event_type' },
 ];
 
 export function ImportWizard({ onImported }: ImportWizardProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [shape, setShape] = useState<ImportShape | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -79,31 +81,31 @@ export function ImportWizard({ onImported }: ImportWizardProps) {
 
   return (
     <Card>
-      <h2 className="mb-4 text-base font-extrabold text-x-brown">Import Time Clock Data</h2>
+      <h2 className="mb-4 text-base font-extrabold text-x-brown">{t('time_attendance.import_title')}</h2>
 
       <div className="mb-4">
-        <label className="mb-1 block text-xs font-semibold text-slate-600">1. File shape</label>
+        <label className="mb-1 block text-xs font-semibold text-slate-600">{t('time_attendance.step_shape')}</label>
         <div className="flex gap-2">
           <Button
             type="button"
             variant={shape === 'simple' ? 'primary' : 'secondary'}
             onClick={() => selectShape('simple')}
           >
-            Simple
+            {t('time_attendance.shape_simple')}
           </Button>
           <Button
             type="button"
             variant={shape === 'detailed' ? 'primary' : 'secondary'}
             onClick={() => selectShape('detailed')}
           >
-            Detailed
+            {t('time_attendance.shape_detailed')}
           </Button>
         </div>
       </div>
 
       {shape && (
         <div className="mb-4">
-          <label className="mb-1 block text-xs font-semibold text-slate-600">2. Upload file (CSV or Excel)</label>
+          <label className="mb-1 block text-xs font-semibold text-slate-600">{t('time_attendance.step_upload')}</label>
           <input
             type="file"
             accept=".csv,.txt,.xlsx,.xls"
@@ -116,28 +118,28 @@ export function ImportWizard({ onImported }: ImportWizardProps) {
               disabled={!file || previewMutation.isPending}
               onClick={() => previewMutation.mutate()}
             >
-              {previewMutation.isPending ? 'Reading file…' : 'Continue'}
+              {previewMutation.isPending ? t('time_attendance.reading_file') : t('time_attendance.continue')}
             </Button>
           </div>
           {previewMutation.isError && (
-            <p className="mt-2 text-sm text-rose-600">Could not read this file. Check the format and try again.</p>
+            <p className="mt-2 text-sm text-rose-600">{t('time_attendance.read_error')}</p>
           )}
         </div>
       )}
 
       {headers.length > 0 && (
         <div className="mb-4">
-          <label className="mb-2 block text-xs font-semibold text-slate-600">3. Map columns</label>
+          <label className="mb-2 block text-xs font-semibold text-slate-600">{t('time_attendance.step_map')}</label>
           <div className="space-y-2">
             {fields.map((field) => (
               <div key={field.key} className="flex items-center gap-3">
-                <span className="w-36 text-xs text-slate-500">{field.label}</span>
+                <span className="w-36 text-xs text-slate-500">{t(field.label)}</span>
                 <select
                   className="flex-1 rounded border border-slate-300 px-2 py-1.5 text-sm"
                   value={mapping[field.key] ?? ''}
                   onChange={(e) => setMapping((m) => ({ ...m, [field.key]: e.target.value }))}
                 >
-                  <option value="">— select column —</option>
+                  <option value="">{t('time_attendance.select_column')}</option>
                   {headers.map((header) => (
                     <option key={header} value={header}>
                       {header}
@@ -153,7 +155,7 @@ export function ImportWizard({ onImported }: ImportWizardProps) {
               disabled={!mappingComplete || commitMutation.isPending}
               onClick={() => commitMutation.mutate()}
             >
-              {commitMutation.isPending ? 'Importing…' : 'Import'}
+              {commitMutation.isPending ? t('time_attendance.importing') : t('time_attendance.import')}
             </Button>
           </div>
         </div>

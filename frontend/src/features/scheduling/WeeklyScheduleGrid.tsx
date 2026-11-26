@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { RuleViolationBanner } from '../../components/ui/RuleViolationBanner';
 import { fetchLines, fetchRoles, fetchShiftPatterns } from '../lines/api';
 import { formatWeekLabel } from '../../lib/week';
+import i18n from '../../lib/i18n';
 import { useAuth } from '../auth/AuthContext';
 import type {
   LeaveConflict,
@@ -33,6 +34,8 @@ import {
   updateAssignment,
   updateSchedule,
   deleteAssignment,
+  downloadSchedulePdf,
+  downloadScheduleExcel,
 } from './api';
 import { ScheduleGridCell } from './ScheduleGridCell';
 import { ScheduleAssignmentCard } from './ScheduleAssignmentCard';
@@ -44,6 +47,7 @@ import { roleCellRuns, roleSlotKey, roleSlotRows } from './roleSlots';
 import { ScheduleAcknowledgmentPanel } from './ScheduleAcknowledgmentPanel';
 import { ManualAssignmentFormModal } from './ManualAssignmentFormModal';
 import { AlternativeCandidatesPanel } from './AlternativeCandidatesPanel';
+import { useTranslation } from 'react-i18next';
 
 interface WeeklyScheduleGridProps {
   scheduleId: number;
@@ -85,6 +89,7 @@ interface PendingMove {
 }
 
 function PlanNoteEditor({ schedule }: { schedule: Schedule }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [label, setLabel] = useState(schedule.label ?? '');
@@ -111,24 +116,24 @@ function PlanNoteEditor({ schedule }: { schedule: Schedule }) {
     <div className="max-w-sm space-y-2">
       <input
         type="text"
-        placeholder="Label"
+        placeholder={t('scheduling.new_plan.label')}
         className="w-full rounded border border-slate-300 px-2 py-1 text-sm"
         value={label}
         onChange={(e) => setLabel(e.target.value)}
       />
       <textarea
         rows={2}
-        placeholder="Note"
+        placeholder={t('scheduling.note')}
         className="w-full rounded border border-slate-300 px-2 py-1 text-sm"
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
       <div className="flex gap-2">
         <Button className="px-3 py-1 text-xs" disabled={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
-          Save
+          {t('common.save')}
         </Button>
         <Button variant="secondary" className="px-3 py-1 text-xs" onClick={() => setIsEditing(false)}>
-          Cancel
+          {t('common.cancel')}
         </Button>
       </div>
     </div>
@@ -136,6 +141,7 @@ function PlanNoteEditor({ schedule }: { schedule: Schedule }) {
 }
 
 export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isSuperAdmin = user?.roles.includes('super_admin') ?? false;
@@ -446,9 +452,9 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
   const generateError =
     generateFailure !== null
       ? ((generateFailure as { response?: { data?: { message?: string } } }).response?.data?.message ??
-        'The schedule could not be generated. Please try again.')
+        t('scheduling.generate_failed'))
       : suggestionRunQuery.data?.status === 'failed'
-        ? (suggestionRunQuery.data.message ?? 'The schedule could not be generated. Please try again.')
+        ? (suggestionRunQuery.data.message ?? t('scheduling.generate_failed'))
         : null;
 
   const approveMutation = useMutation({
@@ -470,6 +476,10 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
       }
     },
   });
+
+  // The plan to print, one row per person, in the UI's language.
+  const pdfMutation = useMutation({ mutationFn: (id: number) => downloadSchedulePdf(id, i18n.language) });
+  const excelMutation = useMutation({ mutationFn: (id: number) => downloadScheduleExcel(id, i18n.language) });
 
   const submitMutation = useMutation({
     mutationFn: submitScheduleForReview,
@@ -535,7 +545,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
       const axiosError = error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
       const data = axiosError.response?.data;
       const firstFieldError = data?.errors ? Object.values(data.errors)[0]?.[0] : undefined;
-      setDragAssignError(firstFieldError ?? data?.message ?? 'Could not assign this person to this slot.');
+      setDragAssignError(firstFieldError ?? data?.message ?? t('scheduling.assign_failed'));
     },
   });
 
@@ -651,7 +661,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
       <div className="space-y-6">
         <button type="button" onClick={onBack} className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-x-brown">
           <i className="fa-solid fa-arrow-left" />
-          Back to plans
+          {t('scheduling.back_to_plans')}
         </button>
 
         <Card>
@@ -660,7 +670,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
               {schedule ? (
                 <PlanNoteEditor schedule={schedule} />
               ) : (
-                <h2 className="text-base font-extrabold text-x-brown">Loading…</h2>
+                <h2 className="text-base font-extrabold text-x-brown">{t('common.loading')}</h2>
               )}
               {schedule && (
                 <div className="mt-1 flex items-center gap-2">
@@ -671,21 +681,45 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                   {!isEditable && schedule.status !== 'proposed' && (
                     <span className="text-xs text-slate-400">
                       <i className="fa-solid fa-lock mr-1" />
-                      Locked
+                      {t('scheduling.locked')}
                     </span>
                   )}
                 </div>
               )}
               {schedule?.rejection_note && (
                 <p className="mt-2 max-w-md rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">
-                  <strong>Sent back for changes:</strong> {schedule.rejection_note}
+                  <strong>{t('scheduling.sent_back')}</strong> {schedule.rejection_note}
                 </p>
               )}
             </div>
             <div className="flex items-center gap-3">
+              {schedule && (
+                <div className="flex gap-1.5">
+                  <Button
+                    variant="secondary"
+                    className="px-3 py-1.5 text-xs"
+                    title={t('scheduling.print.pdf_title')}
+                    disabled={pdfMutation.isPending}
+                    onClick={() => pdfMutation.mutate(schedule.id)}
+                  >
+                    <i className="fa-solid fa-file-pdf mr-1.5" />
+                    PDF
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="px-3 py-1.5 text-xs"
+                    title={t('scheduling.print.excel_title')}
+                    disabled={excelMutation.isPending}
+                    onClick={() => excelMutation.mutate(schedule.id)}
+                  >
+                    <i className="fa-solid fa-file-excel mr-1.5" />
+                    Excel
+                  </Button>
+                </div>
+              )}
               {blockingCount > 0 && (
                 <span className="text-xs font-semibold text-rose-600">
-                  {blockingCount} mandatory station{blockingCount > 1 ? 's' : ''} unfilled
+                  {t('scheduling.mandatory_unfilled', { count: blockingCount })}
                 </span>
               )}
               {schedule?.status === 'draft' && (
@@ -693,12 +727,12 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                   disabled={!canSubmit || submitMutation.isPending}
                   onClick={() => schedule && submitMutation.mutate(schedule.id)}
                 >
-                  Submit for review
+                  {t('scheduling.submit')}
                 </Button>
               )}
               {canReject && (
                 <Button variant="secondary" disabled={rejectMutation.isPending} onClick={() => setIsRejecting(true)}>
-                  Reject
+                  {t('scheduling.reject')}
                 </Button>
               )}
               {isSuperAdmin && schedule?.status === 'proposed' && (
@@ -706,7 +740,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                   disabled={!canApprove || approveMutation.isPending}
                   onClick={() => setIsConfirmingApprove(true)}
                 >
-                  Approve
+                  {t('scheduling.approve')}
                 </Button>
               )}
               {canUnlock && (
@@ -715,7 +749,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                   disabled={unlockMutation.isPending}
                   onClick={() => schedule && unlockMutation.mutate(schedule.id)}
                 >
-                  Unlock for editing
+                  {t('scheduling.unlock')}
                 </Button>
               )}
             </div>
@@ -724,7 +758,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
           {isRejecting && (
             <div className="mt-4 border-t border-x-border pt-4">
               <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Why is this plan being sent back? (required)
+                {t('scheduling.reject_reason_label')}
               </label>
               <textarea
                 rows={2}
@@ -738,10 +772,10 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                   disabled={!rejectionNote.trim() || rejectMutation.isPending}
                   onClick={() => schedule && rejectMutation.mutate({ id: schedule.id, note: rejectionNote.trim() })}
                 >
-                  Send back to admin
+                  {t('scheduling.send_back')}
                 </Button>
                 <Button variant="secondary" onClick={() => setIsRejecting(false)}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
               </div>
             </div>
@@ -752,8 +786,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
           <Card className="border-amber-200 bg-amber-50">
             <p className="text-sm font-semibold text-amber-800">
               <i className="fa-solid fa-lock mr-1.5" />
-              This plan is locked in its current status ({schedule.status}) and cannot be edited manually or
-              regenerated.
+              {t('scheduling.locked_notice', { status: t(`scheduling.status.${schedule.status}`) })}
             </p>
           </Card>
         )}
@@ -762,18 +795,17 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
           <Card className="border-amber-200 bg-amber-50">
             <p className="text-sm font-semibold text-amber-800">
               <i className="fa-solid fa-triangle-exclamation mr-1.5" />
-              This plan was previously approved. It can only be edited manually (drag-and-drop) - Generate
-              Suggestion is disabled for it permanently.
+              {t('scheduling.approved_before_notice')}
             </p>
           </Card>
         )}
 
         {isEditable && !schedule?.was_approved_before && (
           <Card>
-            <h3 className="mb-3 text-sm font-extrabold text-x-brown">Generate Suggestion</h3>
+            <h3 className="mb-3 text-sm font-extrabold text-x-brown">{t('scheduling.generate.title')}</h3>
             <div className="flex flex-wrap items-end gap-4">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">Lines</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">{t('nav.lines')}</label>
                 {/* A native <select multiple> requires Ctrl/Cmd+click to pick more than one
                     option, which most people never discover - a plain click just replaces
                     the whole selection with one line. Checkboxes make "pick several" obvious. */}
@@ -814,20 +846,20 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                           }
                         }}
                       />
-                      Line-independent
+                      {t('scheduling.line_independent')}
                     </label>
                   )}
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">Ranking</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">{t('scheduling.ranking')}</label>
                 <select
                   className="rounded border border-slate-300 px-2 py-1.5 text-sm"
                   value={rankingMode}
                   onChange={(e) => setRankingMode(e.target.value as RankingMode)}
                 >
-                  <option value="fair">Fair</option>
-                  <option value="cost">Cost-based</option>
+                  <option value="fair">{t('scheduling.ranking_fair')}</option>
+                  <option value="cost">{t('scheduling.ranking_cost')}</option>
                 </select>
               </div>
               <Button
@@ -892,15 +924,15 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                   });
                 }}
               >
-                {isGenerating ? 'Generating…' : 'Generate Suggestion'}
+                {isGenerating ? t('scheduling.generate.running') : t('scheduling.generate.title')}
               </Button>
             </div>
 
             {isGenerating && (
               <p className="mt-2 text-xs text-slate-500">
                 {suggestionRunQuery.data?.status === 'running'
-                  ? 'Planning shift leads and operators over the coming weeks - this can take two to three minutes.'
-                  : 'Waiting for the planner - another schedule may be generating first.'}
+                  ? t('scheduling.generate.running_help')
+                  : t('scheduling.generate.waiting_help')}
               </p>
             )}
 
@@ -908,7 +940,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
 
             {selectedLineIds.length > 0 && (
               <div className="mt-4 space-y-4">
-                <label className="block text-xs font-semibold text-slate-600">Days &amp; shifts per line</label>
+                <label className="block text-xs font-semibold text-slate-600">{t('scheduling.generate.days_shifts')}</label>
                 {selectedLineIds.map((lineId) => {
                   const line = activeLines.find((l) => l.id === lineId);
                   const dayMap = lineDaySlots[lineId] ?? {};
@@ -954,7 +986,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                 })}
 
                 {independentSelected && independentRoles.length > 0 && (
-                  <GenerateScopeCard title="Line-independent" independent summary={shiftSummary(independentDaySlots)}>
+                  <GenerateScopeCard title={t('scheduling.line_independent')} independent summary={shiftSummary(independentDaySlots)}>
                     <div className="overflow-x-auto px-4 py-3">
                       <GenerateSlotGrid
                         days={days}
@@ -1010,8 +1042,8 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                   {approvalError.leaveConflicts.map((conflict) => (
                     <li key={conflict.assignment_id}>
                       {conflict.employee.first_name} {conflict.employee.last_name} —{' '}
-                      {conflict.reason === 'sick_notice' ? 'reported sick' : 'on approved leave'} —{' '}
-                      {conflict.role?.name ?? 'Cross-line'} — {conflict.work_date}
+                      {conflict.reason === 'sick_notice' ? t('scheduling.conflict.sick') : t('scheduling.conflict.leave')} —{' '}
+                      {conflict.role?.name ?? t('scheduling.cross_line')} — {conflict.work_date}
                     </li>
                   ))}
                 </ul>
@@ -1022,16 +1054,16 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                     const names = approvalError.leaveConflicts
                       .map(
                         (c) =>
-                          `${c.employee.first_name} ${c.employee.last_name} (${c.work_date}, ${c.role?.name ?? 'Cross-line'})`,
+                          `${c.employee.first_name} ${c.employee.last_name} (${c.work_date}, ${c.role?.name ?? t('scheduling.cross_line')})`,
                       )
                       .join(', ');
                     setRejectionNote(
-                      `Cannot approve - the following people are on approved leave or reported sick: ${names}. Please reassign before resubmitting.`,
+                      t('scheduling.conflict.reject_note', { names }),
                     );
                     setIsRejecting(true);
                   }}
                 >
-                  Reject with this reason
+                  {t('scheduling.conflict.reject_with_reason')}
                 </button>
               </div>
             )}
@@ -1046,12 +1078,12 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
               onClick={() => setDragAssignError(null)}
               className="text-xs font-semibold text-rose-600 hover:text-rose-800"
             >
-              Dismiss
+              {t('scheduling.dismiss')}
             </button>
           </div>
         )}
 
-        {isLoading && <p className="text-sm text-slate-500">Loading schedule…</p>}
+        {isLoading && <p className="text-sm text-slate-500">{t('scheduling.loading_schedule')}</p>}
 
         {schedule && (
           <>
@@ -1059,11 +1091,11 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
               <span className="flex items-center gap-1.5">
                 <RoleKindIcon roleKind="station" />
-                Station
+                {t('roles.role_kind.station')}
               </span>
               <span className="flex items-center gap-1.5">
                 <RoleKindIcon roleKind="secondary_task" />
-                Secondary task
+                {t('roles.role_kind.secondary_task')}
               </span>
             </div>
             <Card className="overflow-x-auto">
@@ -1071,7 +1103,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
               <thead>
                 <tr>
                   <th className="w-40 border-b border-x-border p-2 text-left text-xs font-bold uppercase text-slate-500">
-                    Line / Shift
+                    {t('reports.line_shift')}
                   </th>
                   {days.map((day) => (
                     <th
@@ -1095,8 +1127,8 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                     return (
                       <tr key={`cross-line-${slotType}`} className="bg-x-warmbg/40">
                         <td className="border-b border-x-border p-2 align-top text-xs font-bold text-x-brown">
-                          Cross-line roles
-                          <div className="font-normal capitalize text-slate-400">{slotType}</div>
+                          {t('scheduling.cross_line_roles')}
+                          <div className="font-normal text-slate-400">{t(`scheduling.slot_short.${slotType}`)}</div>
                         </td>
                         {days.map((day) => (
                           <td key={day} className="border-b border-x-border p-1 align-top">
@@ -1140,8 +1172,8 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                 {flexibleRoles.length > 0 && (
                   <tr>
                     <td className="border-b border-x-border p-2 align-top text-xs font-bold text-x-brown">
-                      Flexible roles
-                      <div className="font-normal text-slate-400">Day-specific hours</div>
+                      {t('scheduling.flexible_roles')}
+                      <div className="font-normal text-slate-400">{t('scheduling.day_specific_hours')}</div>
                     </td>
                     {days.map((day) => {
                       const dayAssignments = flexibleAssignmentsFor(day);
@@ -1168,7 +1200,7 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
                                 }
                                 className="flex h-full min-h-[56px] w-full items-center justify-center rounded-lg text-[11px] text-slate-300 hover:bg-x-warmbg hover:text-slate-400"
                               >
-                                vrij
+                                {t('scheduling.slot.free')}
                               </button>
                             )}
                           </div>
@@ -1286,13 +1318,13 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
 
       {isConfirmingApprove && schedule && (
         <ConfirmDialog
-          title="Publish this schedule?"
+          title={t('scheduling.publish.title')}
           message={
             schedule.was_approved_before
-              ? 'This schedule was already published before. Approving now will publish this correction as a new version, and every assigned employee will be notified again and asked to confirm they have seen it.'
-              : 'Approving will publish this schedule and notify every assigned employee. Are you sure you want to publish it now?'
+              ? t('scheduling.publish.correction')
+              : t('scheduling.publish.first')
           }
-          confirmLabel="Yes, publish"
+          confirmLabel={t('scheduling.publish.confirm')}
           onCancel={() => setIsConfirmingApprove(false)}
           onConfirm={() => {
             approveMutation.mutate(schedule.id);
@@ -1303,9 +1335,11 @@ export function WeeklyScheduleGrid({ scheduleId, onBack }: WeeklyScheduleGridPro
 
       {pendingMove && (
         <ConfirmDialog
-          title="Add as an additional person?"
-          message={`This slot is already staffed. Add ${pendingMove.assignment.employee.first_name} ${pendingMove.assignment.employee.last_name} here as well?`}
-          confirmLabel="Add anyway"
+          title={t('scheduling.add_extra.title')}
+          message={t('scheduling.add_extra.message', {
+            name: `${pendingMove.assignment.employee.first_name} ${pendingMove.assignment.employee.last_name}`,
+          })}
+          confirmLabel={t('scheduling.add_extra.confirm')}
           onCancel={() => setPendingMove(null)}
           onConfirm={() => {
             moveMutation.mutate({
