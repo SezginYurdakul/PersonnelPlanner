@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="890" viewBox="0 0 1200 890" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="890" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="40" y="46" font-size="24" font-weight="700" fill="#0f172a">PersonnelPlanner — project structure</text>
+
+  <!-- Tier bands -->
+  <g fill="#f8fafc" stroke="#e2e8f0">
+    <rect x="40" y="80" width="1120" height="105" rx="14"/>
+    <rect x="40" y="200" width="1120" height="170" rx="14"/>
+    <rect x="40" y="385" width="1120" height="265" rx="14"/>
+    <rect x="40" y="665" width="1120" height="105" rx="14"/>
+    <rect x="40" y="785" width="1120" height="50" rx="14"/>
+  </g>
+  <g stroke="#e2e8f0">
+    <line x1="164" y1="94" x2="164" y2="171"/>
+    <line x1="164" y1="214" x2="164" y2="356"/>
+    <line x1="164" y1="399" x2="164" y2="636"/>
+    <line x1="164" y1="679" x2="164" y2="756"/>
+    <line x1="164" y1="795" x2="164" y2="825"/>
+  </g>
+  <g font-size="11" font-weight="700" letter-spacing="1.6">
+    <text x="60" y="137" fill="#b45309">CLIENTS</text>
+    <text x="60" y="290" fill="#4338ca">EDGE</text>
+    <text x="60" y="522" fill="#047857">APPLICATION</text>
+    <text x="60" y="714" fill="#475569">DATA &amp;</text>
+    <text x="60" y="730" fill="#475569">SERVICES</text>
+    <text x="60" y="814" fill="#475569">REPOSITORY</text>
+  </g>
+
+  <!-- Connectors -->
+  <g fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M460 162 V192 H660"/>
+    <path d="M860 162 V192 H660"/>
+    <path d="M660 192 V216" marker-end="url(#arrow)"/>
+    <path d="M660 278 V294" marker-end="url(#arrow)"/>
+    <path d="M660 356 V400" marker-end="url(#arrow)"/>
+    <path d="M880 517 H912 V482 H938" marker-end="url(#arrow)"/>
+    <path d="M912 517 V560 H938" marker-end="url(#arrow)"/>
+    <path d="M285 634 V686" marker-end="url(#arrow)"/>
+    <path d="M515 634 V686" marker-end="url(#arrow)"/>
+    <path d="M770 634 V686" marker-end="url(#arrow)"/>
+  </g>
+  <path d="M440 326 H478" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-blue)"/>
+  <text x="459" y="317" font-size="10" fill="#64748b" text-anchor="middle">build</text>
+  <text x="780" y="661" font-size="11" fill="#64748b">HTTP: problem → plan</text>
+
+  <!-- Clients -->
+  <g filter="url(#shadow)" fill="#ffffff" stroke="#cbd5e1">
+    <rect x="280" y="102" width="360" height="60" rx="10"/>
+    <rect x="680" y="102" width="360" height="60" rx="10"/>
+  </g>
+  <g transform="translate(294,114)">
+    <rect width="36" height="36" rx="8" fill="#fef3c7"/>
+    <g transform="translate(6,6)" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>
+    </g>
+  </g>
+  <text x="342" y="128" font-size="14" font-weight="600" fill="#0f172a">Admin · Super admin</text>
+  <text x="342" y="146" font-size="12" fill="#64748b">desktop browser: plan, approve, staff, reports</text>
+  <g transform="translate(694,114)">
+    <rect width="36" height="36" rx="8" fill="#fef3c7"/>
+    <g transform="translate(6,6)" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>
+    </g>
+  </g>
+  <text x="742" y="128" font-size="14" font-weight="600" fill="#0f172a">Employees</text>
+  <text x="742" y="146" font-size="12" fill="#64748b">phone PWA: my week, leave, sick/late, push</text>
+
+  <!-- Edge -->
+  <g filter="url(#shadow)" fill="#ffffff" stroke="#cbd5e1">
+    <rect x="480" y="218" width="360" height="60" rx="10"/>
+    <rect x="480" y="296" width="360" height="60" rx="10"/>
+    <rect x="180" y="218" width="260" height="138" rx="10"/>
+  </g>
+  <g transform="translate(494,230)">
+    <rect width="36" height="36" rx="8" fill="#e0e7ff"/>
+    <g transform="translate(6,6)" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/>
+    </g>
+  </g>
+  <text x="542" y="244" font-size="14" font-weight="600" fill="#0f172a">Cloudflare Tunnel (HTTPS)</text>
+  <text x="542" y="262" font-size="12" fill="#64748b">personnelplanner.sezginyurdakul.com</text>
+  <g transform="translate(494,308)">
+    <rect width="36" height="36" rx="8" fill="#e0e7ff"/>
+    <g transform="translate(6,6)" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/>
+    </g>
+  </g>
+  <text x="542" y="322" font-size="14" font-weight="600" fill="#0f172a">nginx</text>
+  <text x="542" y="340" font-size="12" fill="#64748b">serves the built React PWA · /api/v1 → PHP-FPM</text>
+  <g transform="translate(194,230)">
+    <rect width="36" height="36" rx="8" fill="#dbeafe"/>
+    <g transform="translate(6,6)" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>
+    </g>
+  </g>
+  <text x="242" y="253" font-size="14" font-weight="600" fill="#0f172a">Frontend · frontend/src</text>
+  <g font-size="12" fill="#475569">
+    <text x="196" y="279">React 19 · TypeScript · Vite</text>
+    <text x="196" y="295">Tailwind 4 · TanStack Query</text>
+    <text x="196" y="311">pages/ · features/ · components/</text>
+    <text x="196" y="327">locales (6 languages)</text>
+    <text x="196" y="343">sw.ts: offline cache, Web Push</text>
+  </g>
+
+  <!-- Application -->
+  <rect x="180" y="402" width="720" height="232" rx="12" fill="#ffffff" stroke="#a7f3d0" filter="url(#shadow)"/>
+  <path d="M180 442 V414 a12 12 0 0 1 12 -12 H888 a12 12 0 0 1 12 12 V442 z" fill="#ecfdf5"/>
+  <line x1="180" y1="442" x2="900" y2="442" stroke="#a7f3d0"/>
+  <g transform="translate(194,408)">
+    <rect width="28" height="28" rx="7" fill="#d1fae5"/>
+    <g transform="translate(2,2) scale(1)" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>
+    </g>
+  </g>
+  <text x="232" y="428" font-size="15" font-weight="700" fill="#065f46">Laravel 13 API · PHP 8.3 · backend/app/Modules</text>
+  <g font-size="13" text-anchor="middle" fill="#065f46">
+    <g fill="#f0fdf4" stroke="#bbf7d0">
+      <rect x="200" y="456" width="158" height="34" rx="8"/><rect x="374" y="456" width="158" height="34" rx="8"/>
+      <rect x="548" y="456" width="158" height="34" rx="8"/><rect x="722" y="456" width="158" height="34" rx="8"/>
+      <rect x="200" y="500" width="158" height="34" rx="8"/><rect x="374" y="500" width="158" height="34" rx="8"/>
+      <rect x="548" y="500" width="158" height="34" rx="8"/><rect x="722" y="500" width="158" height="34" rx="8"/>
+      <rect x="200" y="544" width="158" height="34" rx="8"/><rect x="374" y="544" width="158" height="34" rx="8"/>
+    </g>
+    <text x="279" y="478">Auth</text><text x="453" y="478">Staff</text>
+    <text x="627" y="478">Lines · roles · shifts</text><text x="801" y="478">Leave</text>
+    <text x="279" y="522">ShiftNotices</text><text x="453" y="522">TimeAttendance</text>
+    <text x="627" y="522">Reporting</text><text x="801" y="522">Notifications</text>
+    <text x="279" y="566">CompanySettings</text><text x="453" y="566">Dashboard</text>
+    <rect x="548" y="544" width="332" height="34" rx="8" fill="#059669"/>
+    <text x="714" y="566" font-size="12.5" font-weight="700" fill="#ffffff">Scheduling · RuleEngine · generate · exports</text>
+  </g>
+  <g font-size="12" fill="#475569">
+    <text x="200" y="602">Queue worker (same code): generate job, notifications</text>
+    <text x="200" y="620">Sanctum tokens · spatie roles (super_admin, admin, user) · dompdf · Laravel Excel</text>
+  </g>
+
+  <!-- External services -->
+  <g filter="url(#shadow)" fill="#ffffff" stroke="#cbd5e1">
+    <rect x="940" y="452" width="200" height="60" rx="10"/>
+    <rect x="940" y="530" width="200" height="60" rx="10"/>
+  </g>
+  <g transform="translate(954,464)">
+    <rect width="36" height="36" rx="8" fill="#fce7f3"/>
+    <g transform="translate(6,6)" fill="none" stroke="#db2777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>
+    </g>
+  </g>
+  <text x="1002" y="478" font-size="14" font-weight="600" fill="#0f172a">Resend</text>
+  <text x="1002" y="496" font-size="12" fill="#64748b">email</text>
+  <g transform="translate(954,542)">
+    <rect width="36" height="36" rx="8" fill="#fce7f3"/>
+    <g transform="translate(6,6)" fill="none" stroke="#db2777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>
+    </g>
+  </g>
+  <text x="1002" y="556" font-size="14" font-weight="600" fill="#0f172a">Web Push</text>
+  <text x="1002" y="574" font-size="12" fill="#64748b">browser push services</text>
+
+  <!-- Data & services -->
+  <g filter="url(#shadow)" fill="#ffffff" stroke="#cbd5e1">
+    <rect x="180" y="688" width="210" height="60" rx="10"/>
+    <rect x="410" y="688" width="210" height="60" rx="10"/>
+    <rect x="640" y="688" width="260" height="60" rx="10"/>
+  </g>
+  <g transform="translate(194,700)">
+    <rect width="36" height="36" rx="8" fill="#e2e8f0"/>
+    <g transform="translate(6,6)" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>
+    </g>
+  </g>
+  <text x="242" y="714" font-size="14" font-weight="600" fill="#0f172a">PostgreSQL 16</text>
+  <text x="242" y="732" font-size="12" fill="#64748b">25 tables (§17)</text>
+  <g transform="translate(424,700)">
+    <rect width="36" height="36" rx="8" fill="#e2e8f0"/>
+    <g transform="translate(6,6)" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 3L6 13h5l-1 8 7-10h-5l1-8z"/>
+    </g>
+  </g>
+  <text x="472" y="714" font-size="14" font-weight="600" fill="#0f172a">Redis 7</text>
+  <text x="472" y="732" font-size="12" fill="#64748b">queue · cache</text>
+  <g transform="translate(654,700)">
+    <rect width="36" height="36" rx="8" fill="#ffedd5"/>
+    <g transform="translate(6,6)" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3"/>
+    </g>
+  </g>
+  <text x="702" y="714" font-size="14" font-weight="600" fill="#0f172a">Roster planner · planner/</text>
+  <text x="702" y="732" font-size="12" fill="#64748b">Python · OR-Tools CP-SAT (§28)</text>
+
+  <!-- Repository -->
+  <g font-size="12" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#334155">
+    <g fill="#ffffff" stroke="#cbd5e1">
+      <rect x="180" y="798" width="74" height="24" rx="6"/><rect x="264" y="798" width="82" height="24" rx="6"/>
+      <rect x="356" y="798" width="74" height="24" rx="6"/><rect x="440" y="798" width="66" height="24" rx="6"/>
+      <rect x="516" y="798" width="74" height="24" rx="6"/><rect x="600" y="798" width="118" height="24" rx="6"/>
+    </g>
+    <text x="217" y="814">backend/</text><text x="305" y="814">frontend/</text>
+    <text x="393" y="814">planner/</text><text x="473" y="814">docker/</text>
+    <text x="553" y="814">scripts/</text><text x="659" y="814">ProjectPlan.md</text>
+  </g>
+
+  <text x="600" y="866" text-anchor="middle" font-size="12" fill="#64748b">Dev and prod each run this stack with Docker Compose; prod deploys with ./scripts/deploy-prod.sh (§29)</text>
+</svg>

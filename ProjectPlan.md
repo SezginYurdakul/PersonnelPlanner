@@ -337,7 +337,7 @@ planner/                                     the roster planner service (§28)
 frontend/src/                                §8.2
 ```
 
-Folders only some modules have: `Scheduling/RuleEngine` (§9.3) and `Scheduling/Exceptions`, `Reporting/Exports`, `TimeAttendance/{Imports,Parsing}`, `Staff/Support`.
+Folders only some modules have: `Scheduling/RuleEngine` (§9.3) and `Scheduling/Exceptions`, `Scheduling/Exports`, `Reporting/Exports`, `TimeAttendance/{Imports,Parsing}`, `Staff/Support`.
 
 ### 9.3 Rule Engine Architecture
 
@@ -364,6 +364,7 @@ The main services, each in its module (most behind a contract):
 - `RuleEngine` (§9.3)
 - `NotificationDispatchService` - wraps Laravel's notifications for email + Web Push, queued (§20)
 - `ReportingService` with `ReportExport` - the report and its PDF/Excel export (§14)
+- `WeeklyScheduleSheetService` with `WeeklyScheduleExport` - the printable weekly plan (§12.8)
 - `TimeClockImportService` - attendance import, preview then commit (§13a)
 - `ShiftNoticeService` with `ShiftNoticeEligibilityChecker` (§13b)
 - `LeaveRequestService` with `AnnualLeaveNoticeChecker` (§13.6) and `AnnualLeaveScheduleConflictChecker` (§13.5)
@@ -386,7 +387,7 @@ Admin routes (desktop), for an account with the `admin` or `super_admin` role:
 - `/pay-rate-surcharge-rules` - surcharge rules (§11.2c)
 - `/leave-requests` - leave/sick tracking and approval
 - `/shift-notices` - employees' sick/late notices to acknowledge (§13b)
-- `/schedule` - weekly schedules: a week's plans, generate, and the grid (edit, submit, approve). The week and the plan are passed as navigation state, not in the path.
+- `/schedule` - weekly schedules: a week's plans, generate, and the grid (edit, submit, approve, print as PDF or Excel - §12.8). The week and the plan are passed as navigation state, not in the path.
 - `/time-attendance` - attendance import and entries (§13a)
 - `/company-settings` - company, fairness and roster planner settings
 - `/reports` - headcount and cost report with PDF/Excel export (§14)
@@ -867,6 +868,17 @@ None of these touch the `RuleEngine`, the DTOs, or the suggestion API contract (
 **Acknowledgment tracking.** `schedule_acknowledgments` (`schedule_id`, `employee_id`, `version`, `acknowledged_at`, unique on the first three) records that a specific employee has confirmed seeing a specific version - acknowledging an old version never counts for a newer one, so a second correction re-opens the acknowledgment requirement for everyone again. `ScheduleAcknowledgmentService::pendingFor($employee)` drives an employee-dashboard banner ("This week's schedule was corrected (v2) - [I've seen it]") that stays until acknowledged; `statusFor($schedule)` drives an admin-facing panel on the schedule grid ("4/6 confirmed - not yet seen by: ...") so the planner can see who hasn't looked. Acknowledgment is tracked, never enforced as a gate - nothing else in the system is blocked by a pending acknowledgment, consistent with §4.2.
 
 **Annual leave on a published week.** See §13.5 - a `Vakantie` (annual leave) request cannot even be *created* for a date range overlapping an approved schedule's week, while every other leave type (sick, short excuse) remains freely creatable, with approving/rejecting it left to admin judgment per §13.4.
+
+### 12.8 Printable Weekly Plan (Implemented)
+
+A schedule, in any status, can be downloaded to print or post, as PDF or Excel, from the PDF and Excel buttons on its grid (`GET /schedules/{schedule}/export/pdf` and `/export/excel`, user request 2026-11-20). The layout follows the factory's old paper plan (user decision: one row per person):
+
+- the title gives the week number and dates, then the status, the version from 2 on, and the plan's label
+- one row per person, one column per day, then the week's hours against the contract's maximum (`32 / 40`); a shift and the tasks held during it count once
+- each day shows the shift times (overlapping ones merged), then the roles held, coloured by shift type like the grid; approved leave shows its leave type's name (sick leave red, other leave cyan); a day with neither shows "Off"
+- everyone active is listed, so a person without shifts sees their days off too. Management ("Leiding" on the paper plan, user request 2026-11-20) comes first: people qualified only for tasks of no line, such as production management, and for no station or shift leading. Then the shift leads, then each line with the people who work it on the most days that week (their default line when they have no shifts), then everyone else
+- both formats come from one Blade view (`resources/views/schedules/weekly.blade.php`, built by `WeeklyScheduleSheetService`), on A4 landscape with the title and day headers repeated on every page; the Excel sheet (`WeeklyScheduleExport`) is set to print one page wide
+- labels and day names follow the `locale` query parameter (the UI sends its own language), else the app's default
 
 ---
 
@@ -1647,6 +1659,7 @@ Every endpoint is under `/api/v1` (`backend/routes/api.php`), its controller in 
 ### 18.1 Authentication & Users
 
 - `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`
+- `PUT /auth/locale` - `locale`, one of the six (§21a.4); any logged-in account, admin or employee, answers with the user
 - `POST /auth/complete-invitation` - public: `token` (from the invitation email), `password` + `password_confirmation`, `locale` (§10A.6a)
 - `POST /users/invite` - `name`, `email`, optional `employee_id` to link right away; sends `UserInvited`
 - `POST /users/{user}/activate` - activates an account that has set its password
@@ -1849,6 +1862,7 @@ Response example:
 - `POST /schedules/suggest`, `GET /schedules/suggest/{run}` - generate, on the queue (§28.11)
 - `POST /schedules/{schedule}/submit`; `POST /schedules/{schedule}/approve`, `/reject` (`note` required), `/unlock` (optional `note`) - super_admin only (§12.3d)
 - `GET /schedules/{schedule}/acknowledgments` - who has seen the current version (§12.7)
+- `GET /schedules/{schedule}/export/pdf`, `GET /schedules/{schedule}/export/excel` - the plan to print, one row per person; optional `locale` (§12.8)
 - `GET /schedules/{schedule}/alternative-candidates` - who could take a slot (§12.2a)
 - `POST /shift-assignments`, `PUT|DELETE /shift-assignments/{assignment}`, `PATCH /shift-assignments/{assignment}/move` (§27.4)
 
@@ -2124,6 +2138,7 @@ Not required to be translated: raw data the admin enters themselves (employee na
 
 - **at registration**: the account-creation screen requires an explicit language selection before the account can be created - there is no silent default (this applies to both an admin creating their own account and an admin creating an employee's `user` account, or a future self-registration flow if one exists). This same screen also carries the PWA install prompt described in §21.2a, since both are one-time, first-run setup steps that belong together.
 - **after registration**: a locale switcher is available from the profile/settings area for both `admin` and `user` roles at any time; changing it takes effect immediately for the current session and is persisted to `users.locale` (§17.1) for all future sessions and all future notifications
+- **as built (2026-11-22):** the language menu (`LanguageSelect`) sits at the bottom of the admin sidebar (and in the admin's mobile header) and in the employee app's top bar. A pick switches the UI at once and saves it with `PUT /auth/locale` (any logged-in account). After login the UI follows `users.locale`; before login, the language last picked on that device, else the browser's, else English. Dates (dayjs) follow it too. The API answers in the user's language (`UseRequestLocale` middleware: `users.locale`, or `Accept-Language` before login, which the app sends as its current language)
 
 ### 21a.5 Notification Content Localization
 
@@ -2136,9 +2151,11 @@ Both notification channels (§20) are plain, freely-authored content controlled 
 - a rule-violation message, and an email/push notification, are generated in the recipient's stored `locale`, not the admin's or the sender's
 - adding a UI string without a translation entry for all six locales should be caught in code review/CI (e.g. a lint step comparing locale JSON key sets), not discovered by a user seeing an untranslated key
 
-### 21a.7 Known Issue (Open)
+### 21a.7 Known Issues (Resolved)
 
-- **The UI doesn't follow the user's language.** `src/lib/i18n.ts` starts i18next with `lng: 'en'` and nothing switches it, so every screen shows English although all six translation files exist. There is no locale switcher and no endpoint to change `users.locale` after the invitation is completed, and the API answers in the default locale (no locale middleware). Email and Web Push notifications do use `users.locale` (§21a.5). Several screens also still have hard-coded English text, e.g. the assignment form and the "who else" panel (found while checking this document against the code, 2026-11-20).
+- ~~**The UI doesn't follow the user's language.**~~ - **Resolved 2026-11-22:** the language menu, `PUT /auth/locale` and the API's locale middleware (§21a.4).
+- ~~**Much of the text isn't translated yet.**~~ - **Resolved 2026-11-22:** the 154 keys per language that were English copies in `frontend/src/locales/*/common.json`, and the backend's `validation.php` (with the common field names under `attributes`), `auth.php`, `passwords.php`, `pagination.php` and the leftover module messages are now translated in all five other languages. Words that are the same in a language stay so (e.g. Dutch "Dashboard", "Status").
+- ~~**Some screens still have hard-coded English text.**~~ - **Resolved 2026-11-24:** the schedule grid, the assignment form, the "who else" panel, the weekly summary, the company and planner settings, time & attendance, and the smaller components now take every word from the locale files (about 190 keys more). The backend's own messages followed: schedule review and editing errors (`lang/*/scheduling.php`), rule warnings, the candidate list's reasons, and the report's PDF/Excel headings (`lang/*/reporting.php`). Form validation messages come from zod's own translations, switched with the UI language. A generate run is a queued job with no request of its own, so it carries the language of the admin who started it, and a failure reaches them in it.
 
 ---
 
@@ -2578,7 +2595,7 @@ Production (`https://personnelplanner.sezginyurdakul.com`) runs on the developme
 - **Settings:** `backend/.env.production`, copied from `backend/.env.production.example`. It is gitignored, with file mode 600. Mail goes out through Resend (`MAIL_PASSWORD` is its API key), and `MAIL_BLOCKED_DOMAINS` keeps demo addresses from being mailed (§20.2).
 - **Deploy:** `./scripts/deploy-prod.sh`.
   - It refuses to start when SMTP is on with an empty mail key.
-  - It builds every image from the working tree, committed or not, starts the stack and waits for a healthy backend.
+  - It builds every image from the working tree, committed or not, pulling the newest base images first (`build --pull`, so PHP and the other bases get their security fixes), starts the stack and waits for a healthy backend.
   - It runs the migrations and connects `cf-tunnel` to `personnelplanner_prod_network`.
 - **Planner:** the planner image contains its code, so the same script deploys planner changes. Backend and planner always go out together: the backend sends the planner's stage limits, and a planner without a stage it is sent rejects the problem.
 - **After a deploy:** browsers keep showing the old app until every tab and the installed app are closed, or after a hard reload (§21.2).
