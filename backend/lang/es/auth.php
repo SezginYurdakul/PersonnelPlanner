@@ -13,12 +13,12 @@ return [
     |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'password' => 'The provided password is incorrect.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
-    'inactive' => 'This account has been deactivated.',
-    'logged_out' => 'Logged out successfully.',
-    'invalid_invitation' => 'This invitation link is invalid or has already been used.',
-    'invitation_completed' => 'Your password has been set. An admin will activate your account shortly.',
+    'failed' => 'Estas credenciales no coinciden con nuestros registros.',
+    'password' => 'La contraseña proporcionada es incorrecta.',
+    'throttle' => 'Demasiados intentos de inicio de sesión. Inténtalo de nuevo en :seconds segundos.',
+    'inactive' => 'Esta cuenta ha sido desactivada.',
+    'logged_out' => 'Has cerrado sesión.',
+    'invalid_invitation' => 'Este enlace de invitación no es válido o ya se ha utilizado.',
+    'invitation_completed' => 'Tu contraseña se ha establecido. Un administrador activará tu cuenta en breve.',
 
 ];

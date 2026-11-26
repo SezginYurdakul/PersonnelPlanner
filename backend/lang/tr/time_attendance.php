@@ -10,4 +10,6 @@ return [
         'invalid_break_interval' => 'Bir mola aralığı geçersiz veya giriş-çıkış süresinin dışında.',
     ],
 
+    'break_exceeds_span' => 'Mola dakikası giriş-çıkış süresini aşamaz.',
+
 ];

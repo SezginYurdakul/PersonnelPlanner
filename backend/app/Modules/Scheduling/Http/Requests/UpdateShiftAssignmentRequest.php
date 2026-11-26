@@ -49,11 +49,11 @@ class UpdateShiftAssignmentRequest extends FormRequest
             $role = SchedulingRole::find($roleId);
 
             if ($role && $role->line_id !== null && (int) $this->input('line_id') !== $role->line_id) {
-                $validator->errors()->add('role_id', 'This role belongs to a different line than the assignment.');
+                $validator->errors()->add('role_id', __('scheduling.role_other_line'));
             }
 
             if ($role && $role->attachment_type === 'flexible' && (! $this->filled('starts_at') || ! $this->filled('ends_at'))) {
-                $validator->errors()->add('starts_at', 'This role requires a start and end time.');
+                $validator->errors()->add('starts_at', __('scheduling.needs_times'));
             }
         });
     }

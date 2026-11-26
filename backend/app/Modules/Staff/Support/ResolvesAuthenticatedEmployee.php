@@ -19,7 +19,7 @@ trait ResolvesAuthenticatedEmployee
         $employee = $user->employee;
 
         if ($employee === null) {
-            throw new AuthorizationException('No employee record is linked to this account.');
+            throw new AuthorizationException(__('staff.no_employee_linked'));
         }
 
         return $employee;

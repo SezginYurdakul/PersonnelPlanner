@@ -13,12 +13,12 @@ return [
     |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'password' => 'The provided password is incorrect.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
-    'inactive' => 'This account has been deactivated.',
-    'logged_out' => 'Logged out successfully.',
-    'invalid_invitation' => 'This invitation link is invalid or has already been used.',
-    'invitation_completed' => 'Your password has been set. An admin will activate your account shortly.',
+    'failed' => 'Ці облікові дані не збігаються з нашими записами.',
+    'password' => 'Вказаний пароль неправильний.',
+    'throttle' => 'Забагато спроб входу. Спробуйте ще раз через :seconds с.',
+    'inactive' => 'Цей обліковий запис деактивовано.',
+    'logged_out' => 'Ви вийшли з системи.',
+    'invalid_invitation' => 'Це посилання-запрошення недійсне або вже використане.',
+    'invitation_completed' => 'Ваш пароль встановлено. Адміністратор незабаром активує ваш обліковий запис.',
 
 ];

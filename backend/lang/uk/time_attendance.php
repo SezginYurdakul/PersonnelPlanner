@@ -3,11 +3,13 @@
 return [
 
     'import' => [
-        'employee_not_found' => 'No employee found matching ":identifier".',
-        'invalid_time_format' => 'Could not read the date/time values for this row.',
-        'clock_out_before_clock_in' => 'Clock-out time is not after clock-in time.',
-        'invalid_break_minutes' => 'Break minutes must be zero or more, and cannot exceed the clock-in to clock-out span.',
-        'invalid_break_interval' => 'A break interval is invalid or falls outside the clock-in to clock-out span.',
+        'employee_not_found' => 'Не знайдено працівника, що відповідає ":identifier".',
+        'invalid_time_format' => 'Не вдалося прочитати значення дати/часу в цьому рядку.',
+        'clock_out_before_clock_in' => 'Час виходу не пізніший за час приходу.',
+        'invalid_break_minutes' => 'Хвилини перерви мають бути нулем або більше й не можуть перевищувати час між приходом і виходом.',
+        'invalid_break_interval' => 'Інтервал перерви недійсний або виходить за межі часу між приходом і виходом.',
     ],
+
+    'break_exceeds_span' => 'Хвилини перерви не можуть перевищувати час між відміткою приходу й виходу.',
 
 ];

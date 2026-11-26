@@ -18,6 +18,6 @@ final class ScheduleCannotBeApprovedException extends RuntimeException
      */
     public function __construct(public readonly Collection $blockingSlots)
     {
-        parent::__construct('This schedule has unfilled mandatory-coverage stations and cannot be approved.');
+        parent::__construct(__('scheduling.unfilled_mandatory'));
     }
 }

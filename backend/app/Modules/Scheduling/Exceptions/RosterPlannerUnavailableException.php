@@ -13,6 +13,6 @@ final class RosterPlannerUnavailableException extends RuntimeException
 {
     public function __construct(public readonly string $reason)
     {
-        parent::__construct("The roster planner is not available, so no schedule was generated: {$reason}. Try again in a minute; if it keeps failing, the planner service needs checking.");
+        parent::__construct(__('scheduling.planner_unavailable', ['reason' => $reason]));
     }
 }

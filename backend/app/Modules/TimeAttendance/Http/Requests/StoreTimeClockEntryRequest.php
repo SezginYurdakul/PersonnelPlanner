@@ -47,7 +47,7 @@ class StoreTimeClockEntryRequest extends FormRequest
             $spanMinutes = Carbon::parse($clockIn)->diffInMinutes(Carbon::parse($clockOut));
 
             if ((int) $breakMinutes > $spanMinutes) {
-                $validator->errors()->add('break_minutes', 'Break minutes cannot exceed the clock-in to clock-out span.');
+                $validator->errors()->add('break_minutes', __('time_attendance.break_exceeds_span'));
             }
         });
     }

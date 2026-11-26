@@ -28,7 +28,7 @@ final class RosterPlannerClient
     public function plan(array $problem): array
     {
         if (! $this->isEnabled()) {
-            throw new RosterPlannerUnavailableException('the planner service is not configured (PLANNER_URL)');
+            throw new RosterPlannerUnavailableException(__('scheduling.planner_not_configured'));
         }
 
         try {
@@ -38,7 +38,7 @@ final class RosterPlannerClient
         } catch (ConnectionException $exception) {
             Log::warning('Roster planner unreachable.', ['error' => $exception->getMessage()]);
 
-            throw new RosterPlannerUnavailableException('the planner service could not be reached or did not answer in time');
+            throw new RosterPlannerUnavailableException(__('scheduling.planner_unreachable'));
         }
 
         $plan = $response->json();
@@ -47,7 +47,9 @@ final class RosterPlannerClient
             $message = is_array($plan) ? ($plan['message'] ?? null) : null;
             Log::warning('Roster planner returned no usable plan.', ['http_status' => $response->status(), 'message' => $message]);
 
-            throw new RosterPlannerUnavailableException("the planner service answered with an error ({$response->status()}".($message !== null ? ": {$message}" : '').')');
+            throw new RosterPlannerUnavailableException($message !== null
+                ? __('scheduling.planner_error_message', ['status' => $response->status(), 'message' => $message])
+                : __('scheduling.planner_error', ['status' => $response->status()]));
         }
 
         return $plan;

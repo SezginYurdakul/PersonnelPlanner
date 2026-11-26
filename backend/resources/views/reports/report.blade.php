@@ -14,17 +14,17 @@
     </style>
 </head>
 <body>
-    <h1>Bakkerij X - Workforce Report</h1>
-    <p class="period">{{ $period->startDate->toDateString() }} to {{ $period->endDate->toDateString() }}</p>
+    <h1>Bakkerij X - {{ __('reporting.title') }}</h1>
+    <p class="period">{{ __('reporting.period', ['from' => $period->startDate->toDateString(), 'to' => $period->endDate->toDateString()]) }}</p>
 
-    <h2>Headcount per line per shift per day</h2>
+    <h2>{{ __('reporting.headcount_title') }}</h2>
     <table>
         <thead>
             <tr>
-                <th>Date</th>
-                <th>Line</th>
-                <th>Shift</th>
-                <th class="numeric">Headcount</th>
+                <th>{{ __('reporting.date') }}</th>
+                <th>{{ __('reporting.line') }}</th>
+                <th>{{ __('reporting.shift') }}</th>
+                <th class="numeric">{{ __('reporting.headcount') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -32,38 +32,38 @@
                 <tr>
                     <td>{{ $row->workDate }}</td>
                     <td>{{ $row->lineName }}</td>
-                    <td>{{ $row->shiftPatternName }}</td>
+                    <td>{{ $row->shiftPatternId === null ? __('reporting.own_hours') : $row->shiftPatternName }}</td>
                     <td class="numeric">{{ $row->headcount }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="4">No approved schedule data in this period.</td>
+                    <td colspan="4">{{ __('reporting.no_data') }}</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2>Cost breakdown</h2>
+    <h2>{{ __('reporting.cost_title') }}</h2>
     <table>
         <thead>
             <tr>
-                <th>Type</th>
-                <th>Agency</th>
-                <th class="numeric">Total hours</th>
-                <th class="numeric">Total cost</th>
+                <th>{{ __('reporting.type') }}</th>
+                <th>{{ __('reporting.agency') }}</th>
+                <th class="numeric">{{ __('reporting.total_hours') }}</th>
+                <th class="numeric">{{ __('reporting.total_cost') }}</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($costBreakdown as $row)
                 <tr>
-                    <td>{{ $row->employeeType === 'vast' ? 'Permanent' : 'Agency' }}</td>
+                    <td>{{ $row->employeeType === 'vast' ? __('reporting.permanent') : __('reporting.agency_staff') }}</td>
                     <td>{{ $row->agencyName ?? '—' }}</td>
                     <td class="numeric">{{ number_format($row->totalHours, 2) }}</td>
                     <td class="numeric">{{ number_format($row->totalCost, 2) }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="4">No approved schedule data in this period.</td>
+                    <td colspan="4">{{ __('reporting.no_data') }}</td>
                 </tr>
             @endforelse
         </tbody>

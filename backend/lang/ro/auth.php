@@ -13,12 +13,12 @@ return [
     |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'password' => 'The provided password is incorrect.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
-    'inactive' => 'This account has been deactivated.',
-    'logged_out' => 'Logged out successfully.',
-    'invalid_invitation' => 'This invitation link is invalid or has already been used.',
-    'invitation_completed' => 'Your password has been set. An admin will activate your account shortly.',
+    'failed' => 'Aceste date de autentificare nu corespund înregistrărilor noastre.',
+    'password' => 'Parola introdusă este incorectă.',
+    'throttle' => 'Prea multe încercări de autentificare. Încearcă din nou peste :seconds secunde.',
+    'inactive' => 'Acest cont a fost dezactivat.',
+    'logged_out' => 'Te-ai deconectat.',
+    'invalid_invitation' => 'Acest link de invitație nu este valid sau a fost deja folosit.',
+    'invitation_completed' => 'Parola ta a fost setată. Un administrator îți va activa contul în curând.',
 
 ];

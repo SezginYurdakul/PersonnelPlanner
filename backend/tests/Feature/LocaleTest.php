@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\GenerateScheduleSuggestion;
 use App\Models\User;
 use App\Modules\Auth\Http\Middleware\UseRequestLocale;
+use App\Modules\Scheduling\DTOs\SuggestionRequestData;
+use App\Modules\Scheduling\Services\ScheduleSuggestionRuns;
 use App\Modules\Staff\Models\Employee;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Tests\Support\BuildsBakery;
 use Tests\TestCase;
 
 /**
@@ -17,6 +21,7 @@ use Tests\TestCase;
  */
 class LocaleTest extends TestCase
 {
+    use BuildsBakery;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -63,6 +68,25 @@ class LocaleTest extends TestCase
         $this->actingAs($user)->postJson('/api/v1/me/leave-requests', ['end_date' => $tomorrow])
             ->assertUnprocessable()
             ->assertJsonPath('errors.start_date.0', 'başlangıç tarihi alanı zorunludur.');
+    }
+
+    public function test_a_failed_generate_run_reports_in_the_language_of_whoever_started_it(): void
+    {
+        $this->buildBakery();
+        $runs = app(ScheduleSuggestionRuns::class);
+        $runId = $runs->create();
+        $request = new SuggestionRequestData('2027-01-03', collect($this->lines)->pluck('id')->all(), ['day'], null, SuggestionRequestData::RANKING_FAIR, User::factory()->create()->id);
+
+        // The queue worker has no request of its own: it runs in English until told otherwise.
+        app()->setLocale('en');
+        GenerateScheduleSuggestion::dispatchSync($runId, $request, 'tr');
+
+        // No planner in tests, so the run fails - and says so in Turkish.
+        $this->assertSame(
+            trans('scheduling.planner_unavailable', ['reason' => trans('scheduling.planner_not_configured', [], 'tr')], 'tr'),
+            $runs->find($runId)['message'],
+        );
+        $this->assertSame('en', app()->getLocale());
     }
 
     public function test_before_login_the_browsers_language_is_used(): void

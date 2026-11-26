@@ -56,7 +56,7 @@ final class ScheduleService implements ScheduleServiceContract
     {
         if (! $schedule->isEditableByAdmin()) {
             throw ValidationException::withMessages([
-                'schedule' => 'This schedule is locked and cannot be edited in its current status.',
+                'schedule' => __('scheduling.locked'),
             ]);
         }
 
@@ -69,7 +69,7 @@ final class ScheduleService implements ScheduleServiceContract
     {
         if ($schedule->status !== Schedule::STATUS_DRAFT) {
             throw ValidationException::withMessages([
-                'schedule' => 'Only a draft schedule can be submitted for review.',
+                'schedule' => __('scheduling.submit_only_draft'),
             ]);
         }
 
@@ -97,7 +97,7 @@ final class ScheduleService implements ScheduleServiceContract
     {
         if ($schedule->status !== Schedule::STATUS_PROPOSED) {
             throw ValidationException::withMessages([
-                'schedule' => 'Only a schedule submitted for review can be approved.',
+                'schedule' => __('scheduling.approve_only_proposed'),
             ]);
         }
 
@@ -109,7 +109,7 @@ final class ScheduleService implements ScheduleServiceContract
 
         if ($alreadyApprovedForWeek) {
             throw ValidationException::withMessages([
-                'schedule' => 'Another schedule for this week has already been approved. Reject or delete it before approving this one.',
+                'schedule' => __('scheduling.another_approved'),
             ]);
         }
 
@@ -161,7 +161,7 @@ final class ScheduleService implements ScheduleServiceContract
     {
         if ($schedule->status !== Schedule::STATUS_PROPOSED) {
             throw ValidationException::withMessages([
-                'schedule' => 'Only a schedule submitted for review can be rejected.',
+                'schedule' => __('scheduling.reject_only_proposed'),
             ]);
         }
 
@@ -176,7 +176,7 @@ final class ScheduleService implements ScheduleServiceContract
     {
         if ($schedule->status !== Schedule::STATUS_APPROVED) {
             throw ValidationException::withMessages([
-                'schedule' => 'Only an approved schedule can be unlocked.',
+                'schedule' => __('scheduling.unlock_only_approved'),
             ]);
         }
 
@@ -201,8 +201,8 @@ final class ScheduleService implements ScheduleServiceContract
         if ($schedule->status !== Schedule::STATUS_DRAFT) {
             throw ValidationException::withMessages([
                 'schedule' => $schedule->isProposed()
-                    ? 'A schedule submitted for review cannot be deleted - reject it first.'
-                    : 'An approved schedule cannot be deleted.',
+                    ? __('scheduling.delete_proposed')
+                    : __('scheduling.delete_approved'),
             ]);
         }
 

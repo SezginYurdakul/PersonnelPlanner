@@ -13,12 +13,12 @@ return [
     |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'password' => 'The provided password is incorrect.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
-    'inactive' => 'This account has been deactivated.',
-    'logged_out' => 'Logged out successfully.',
-    'invalid_invitation' => 'This invitation link is invalid or has already been used.',
-    'invitation_completed' => 'Your password has been set. An admin will activate your account shortly.',
+    'failed' => 'Deze gegevens komen niet overeen met onze administratie.',
+    'password' => 'Het opgegeven wachtwoord is onjuist.',
+    'throttle' => 'Te veel inlogpogingen. Probeer het over :seconds seconden opnieuw.',
+    'inactive' => 'Dit account is gedeactiveerd.',
+    'logged_out' => 'Je bent uitgelogd.',
+    'invalid_invitation' => 'Deze uitnodigingslink is ongeldig of al gebruikt.',
+    'invitation_completed' => 'Je wachtwoord is ingesteld. Een beheerder activeert je account binnenkort.',
 
 ];

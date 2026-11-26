@@ -21,7 +21,7 @@ class ScheduleSuggestionController extends Controller
     {
         $runId = $this->runs->create();
 
-        GenerateScheduleSuggestion::dispatch($runId, $request->toDto());
+        GenerateScheduleSuggestion::dispatch($runId, $request->toDto(), app()->getLocale());
 
         return response()->json(['run' => $this->runPayload($runId)], 202);
     }
@@ -29,7 +29,7 @@ class ScheduleSuggestionController extends Controller
     public function show(string $run): JsonResponse
     {
         if ($this->runs->find($run) === null) {
-            return response()->json(['message' => 'This generate run is unknown or has expired.'], 404);
+            return response()->json(['message' => __('scheduling.run_unknown')], 404);
         }
 
         return response()->json(['run' => $this->runPayload($run)]);

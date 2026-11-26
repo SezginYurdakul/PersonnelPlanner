@@ -93,7 +93,7 @@ final class SlotCandidateRanker
                 score: null,
                 qualified: false,
                 ruleCompliant: true,
-                exclusionReason: $roleName !== null ? "Not qualified for {$roleName}" : 'Not qualified for this role',
+                exclusionReason: $roleName !== null ? __('scheduling.not_qualified_for', ['role' => $roleName]) : __('scheduling.not_qualified'),
             );
         }
 
@@ -103,7 +103,7 @@ final class SlotCandidateRanker
                 score: null,
                 qualified: true,
                 ruleCompliant: true,
-                exclusionReason: $roleName !== null ? "Excluded from {$roleName}" : 'Excluded from this role',
+                exclusionReason: $roleName !== null ? __('scheduling.excluded_from', ['role' => $roleName]) : __('scheduling.excluded'),
                 violatesEmployeeConstraint: true,
             );
         }
@@ -114,7 +114,7 @@ final class SlotCandidateRanker
                 score: null,
                 qualified: true,
                 ruleCompliant: true,
-                exclusionReason: 'Marked unavailable for this day/shift',
+                exclusionReason: __('scheduling.unavailable_slot'),
                 violatesEmployeeConstraint: true,
             );
         }

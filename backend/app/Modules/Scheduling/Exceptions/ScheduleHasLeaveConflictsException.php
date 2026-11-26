@@ -20,6 +20,6 @@ final class ScheduleHasLeaveConflictsException extends RuntimeException
      */
     public function __construct(public readonly Collection $conflicts)
     {
-        parent::__construct('This schedule assigns employees who are on approved leave or reported sick, and cannot be approved.');
+        parent::__construct(__('scheduling.leave_conflicts'));
     }
 }

@@ -2,7 +2,7 @@
 
 return [
 
-    'insufficient_notice' => 'Annual leave requests must be submitted at least :days day(s) before the start date.',
-    'conflicts_with_approved_schedule' => 'Annual leave cannot be requested for a week that has already been approved and published.',
+    'insufficient_notice' => 'Щорічну відпустку потрібно запитувати щонайменше за :days дн. до дати початку.',
+    'conflicts_with_approved_schedule' => 'Щорічну відпустку не можна запитати на тиждень, який уже затверджено й опубліковано.',
 
 ];

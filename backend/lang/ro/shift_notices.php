@@ -2,6 +2,6 @@
 
 return [
 
-    'outside_notice_window' => 'This shift is too close to submit a notice for. Please call the emergency contact number instead.',
+    'outside_notice_window' => 'Această tură începe prea curând pentru a trimite o notificare. Sună în schimb la numărul de urgență.',
 
 ];

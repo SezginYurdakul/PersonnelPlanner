@@ -10,4 +10,6 @@ return [
         'invalid_break_interval' => 'A break interval is invalid or falls outside the clock-in to clock-out span.',
     ],
 
+    'break_exceeds_span' => 'Break minutes cannot exceed the clock-in to clock-out span.',
+
 ];

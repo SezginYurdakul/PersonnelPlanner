@@ -47,7 +47,7 @@ final class MinRestBetweenShiftsRule implements SchedulingRule
             if ($gapBefore < self::MIN_REST_HOURS) {
                 return RuleResult::violation(
                     $this->key(),
-                    'Only '.round($gapBefore, 1).'h rest since previous shift',
+                    __('scheduling.rule_rest_before', ['hours' => round($gapBefore, 1)]),
                 );
             }
         }
@@ -63,7 +63,7 @@ final class MinRestBetweenShiftsRule implements SchedulingRule
             if ($gapAfter < self::MIN_REST_HOURS) {
                 return RuleResult::violation(
                     $this->key(),
-                    'Only '.round($gapAfter, 1).'h rest before next shift',
+                    __('scheduling.rule_rest_after', ['hours' => round($gapAfter, 1)]),
                 );
             }
         }

@@ -2,7 +2,7 @@
 
 return [
 
-    'insufficient_notice' => 'Annual leave requests must be submitted at least :days day(s) before the start date.',
-    'conflicts_with_approved_schedule' => 'Annual leave cannot be requested for a week that has already been approved and published.',
+    'insufficient_notice' => 'Concediul anual trebuie solicitat cu cel puțin :days zi(le) înainte de data de început.',
+    'conflicts_with_approved_schedule' => 'Concediul anual nu poate fi solicitat pentru o săptămână deja aprobată și publicată.',
 
 ];

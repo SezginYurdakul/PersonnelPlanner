@@ -2,9 +2,9 @@
 
 return [
 
-    'must_reference_station' => 'The attached role must be a station.',
-    'line_must_match_station' => 'A secondary task attached to a line-specific station must belong to the same line.',
-    'cannot_attach_to_self' => 'A role cannot be attached to itself.',
+    'must_reference_station' => 'Прив’язана роль має бути станцією.',
+    'line_must_match_station' => 'Додаткове завдання, прив’язане до станції певної лінії, має належати до тієї самої лінії.',
+    'cannot_attach_to_self' => 'Роль не можна прив’язати до самої себе.',
     'has_operational_history' => 'Ця лінія має призначені зміни, тому її не можна видалити остаточно. Натомість деактивуйте її.',
     'role_has_operational_history' => 'Ця робоча станція або завдання має призначені зміни, тому її не можна видалити остаточно. Натомість деактивуйте її.',
 

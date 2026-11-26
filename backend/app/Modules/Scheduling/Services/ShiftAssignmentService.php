@@ -159,7 +159,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
     {
         if (! $schedule->isEditableByAdmin()) {
             throw ValidationException::withMessages([
-                'schedule' => 'This schedule is locked and cannot be edited in its current status.',
+                'schedule' => __('scheduling.locked'),
             ]);
         }
     }
@@ -253,7 +253,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
     {
         if ($role !== null && $role->line_id !== null && $role->line_id !== $lineId) {
             throw ValidationException::withMessages([
-                'role_id' => 'This role belongs to a different line than the assignment.',
+                'role_id' => __('scheduling.role_other_line'),
             ]);
         }
     }
@@ -283,7 +283,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
             if ($effectiveStart !== null && $effectiveEnd !== null
                 && $candidate->overlapsTimeRange($effectiveStart, $effectiveEnd, $crossesMidnight)) {
                 throw ValidationException::withMessages([
-                    'employee_id' => 'This employee already holds an overlapping station assignment on this day.',
+                    'employee_id' => __('scheduling.overlapping_station'),
                 ]);
             }
         }
@@ -316,7 +316,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         foreach ($candidates as $candidate) {
             if ($start !== null && $end !== null && $candidate->overlapsTimeRange($start, $end, false)) {
                 throw ValidationException::withMessages([
-                    'employee_id' => 'This employee already holds an overlapping flexible-hours assignment on this day.',
+                    'employee_id' => __('scheduling.overlapping_flexible'),
                 ]);
             }
         }
@@ -349,7 +349,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         if ($start === null || $end === null) {
             if ($stationAssignments->isEmpty()) {
                 throw ValidationException::withMessages([
-                    'role_id' => 'A secondary task requires an overlapping station assignment for the same employee and day.',
+                    'role_id' => __('scheduling.task_needs_station'),
                 ]);
             }
 
@@ -362,7 +362,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
 
         if (! $hasOverlap) {
             throw ValidationException::withMessages([
-                'role_id' => 'A secondary task requires an overlapping station assignment for the same employee and day.',
+                'role_id' => __('scheduling.task_needs_station'),
             ]);
         }
     }

@@ -46,7 +46,7 @@ final class MaxWeeklyHoursRule implements SchedulingRule
 
         return RuleResult::violation(
             $this->key(),
-            "Would exceed weekly hours by {$overBy}",
+            __('scheduling.rule_max_weekly_hours', ['hours' => $overBy]),
         );
     }
 }

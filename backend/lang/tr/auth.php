@@ -13,12 +13,12 @@ return [
     |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'password' => 'The provided password is incorrect.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
-    'inactive' => 'This account has been deactivated.',
-    'logged_out' => 'Logged out successfully.',
-    'invalid_invitation' => 'This invitation link is invalid or has already been used.',
-    'invitation_completed' => 'Your password has been set. An admin will activate your account shortly.',
+    'failed' => 'E-posta adresi veya şifre hatalı.',
+    'password' => 'Girilen şifre hatalı.',
+    'throttle' => 'Çok fazla giriş denemesi. Lütfen :seconds saniye sonra tekrar deneyin.',
+    'inactive' => 'Bu hesap pasife alınmış.',
+    'logged_out' => 'Çıkış yapıldı.',
+    'invalid_invitation' => 'Bu davet bağlantısı geçersiz veya daha önce kullanılmış.',
+    'invitation_completed' => 'Şifreniz belirlendi. Bir yönetici hesabınızı kısa süre içinde aktifleştirecek.',
 
 ];

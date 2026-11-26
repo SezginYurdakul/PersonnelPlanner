@@ -233,11 +233,11 @@ final class ScheduleSuggestionService implements ScheduleSuggestionServiceContra
         $schedule = Schedule::query()->findOrFail($scheduleId);
 
         if (! $schedule->isEditableByAdmin()) {
-            throw new ScheduleNotRegenerableException('This schedule is locked and cannot be regenerated in its current status.');
+            throw new ScheduleNotRegenerableException(__('scheduling.regenerate_locked'));
         }
 
         if (! $schedule->canBeGenerated()) {
-            throw new ScheduleNotRegenerableException('This schedule was previously approved; it can only be edited manually, not regenerated.');
+            throw new ScheduleNotRegenerableException(__('scheduling.regenerate_approved'));
         }
 
         return $schedule;

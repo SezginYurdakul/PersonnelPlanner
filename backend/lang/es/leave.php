@@ -2,7 +2,7 @@
 
 return [
 
-    'insufficient_notice' => 'Annual leave requests must be submitted at least :days day(s) before the start date.',
-    'conflicts_with_approved_schedule' => 'Annual leave cannot be requested for a week that has already been approved and published.',
+    'insufficient_notice' => 'Las vacaciones anuales deben solicitarse al menos :days día(s) antes de la fecha de inicio.',
+    'conflicts_with_approved_schedule' => 'No se pueden solicitar vacaciones anuales para una semana ya aprobada y publicada.',
 
 ];
