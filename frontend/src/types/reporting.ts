@@ -2,7 +2,8 @@ export interface HeadcountRow {
   work_date: string;
   line_id: number;
   line_name: string;
-  shift_pattern_id: number;
+  // Null for a task with hours of its own instead of a shift.
+  shift_pattern_id: number | null;
   shift_pattern_name: string;
   headcount: number;
 }

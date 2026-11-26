@@ -8,7 +8,8 @@ final readonly class HeadcountRowData
         public string $workDate,
         public int $lineId,
         public string $lineName,
-        public int $shiftPatternId,
+        /** Null for a task with hours of its own instead of a shift. */
+        public ?int $shiftPatternId,
         public string $shiftPatternName,
         public int $headcount,
     ) {}

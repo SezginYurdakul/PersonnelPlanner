@@ -6,18 +6,25 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { downloadReportExcel, downloadReportPdf, fetchReport } from '../features/reporting/api';
-import type { ReportFilters } from '../types/reporting';
+import { fetchCompanySettings } from '../features/company-settings/api';
+import { getWeekStart } from '../lib/week';
+import type { WeekStartDay } from '../types/company-settings';
+import type { HeadcountRow, ReportFilters } from '../types/reporting';
 
 type PresetRange = 'week' | 'month';
 
-function currentWeekRange(): ReportFilters {
-  const today = dayjs();
-  const isoDay = today.day() === 0 ? 7 : today.day();
-  const start = today.subtract(isoDay - 1, 'day');
+// The company's own week (week_start_day), as the schedule pages count it.
+function currentWeekRange(weekStartDay: WeekStartDay): ReportFilters {
+  const start = dayjs(getWeekStart(weekStartDay));
   return {
     start_date: start.format('YYYY-MM-DD'),
     end_date: start.add(6, 'day').format('YYYY-MM-DD'),
   };
+}
+
+// A task with hours of its own has no shift pattern; per line, those rows share one key.
+function lineShiftKey(row: HeadcountRow): string {
+  return `${row.line_id}-${row.shift_pattern_id ?? 'own-hours'}`;
 }
 
 function currentMonthRange(): ReportFilters {
@@ -30,12 +37,28 @@ function currentMonthRange(): ReportFilters {
 
 export function ReportsPage() {
   const { t } = useTranslation();
-  const [preset, setPreset] = useState<PresetRange>('week');
-  const [filters, setFilters] = useState<ReportFilters>(currentWeekRange);
+  const [preset, setPreset] = useState<PresetRange | null>('week');
+  // Dates picked by hand; null follows the preset.
+  const [customFilters, setCustomFilters] = useState<ReportFilters | null>(null);
 
-  const { data: report, isLoading } = useQuery({
+  const { data: companySettings, isPending: settingsPending } = useQuery({
+    queryKey: ['company-settings'],
+    queryFn: fetchCompanySettings,
+  });
+
+  const filters =
+    customFilters ??
+    (preset === 'month' ? currentMonthRange() : currentWeekRange(companySettings?.week_start_day ?? 'monday'));
+
+  const {
+    data: report,
+    isPending,
+    isError,
+  } = useQuery({
     queryKey: ['report', filters],
     queryFn: () => fetchReport(filters),
+    // Waits for the week start, so "this week" isn't asked for twice.
+    enabled: !settingsPending,
   });
 
   const pdfMutation = useMutation({ mutationFn: () => downloadReportPdf(filters) });
@@ -43,14 +66,19 @@ export function ReportsPage() {
 
   function applyPreset(next: PresetRange) {
     setPreset(next);
-    setFilters(next === 'week' ? currentWeekRange() : currentMonthRange());
+    setCustomFilters(null);
+  }
+
+  function setDate(field: keyof ReportFilters, value: string) {
+    setPreset(null);
+    setCustomFilters({ ...filters, [field]: value });
   }
 
   const lineShiftKeys = useMemo(() => {
     if (!report) return [];
     const seen = new Map<string, { lineName: string; shiftPatternName: string }>();
     for (const row of report.headcount) {
-      const key = `${row.line_id}-${row.shift_pattern_id}`;
+      const key = lineShiftKey(row);
       if (!seen.has(key)) {
         seen.set(key, { lineName: row.line_name, shiftPatternName: row.shift_pattern_name });
       }
@@ -65,13 +93,8 @@ export function ReportsPage() {
     return [...seen].sort();
   }, [report]);
 
-  function headcountAt(lineShiftKey: string, day: string): number {
-    const [lineId, shiftPatternId] = lineShiftKey.split('-').map(Number);
-    return (
-      report?.headcount.find(
-        (row) => row.line_id === lineId && row.shift_pattern_id === shiftPatternId && row.work_date === day,
-      )?.headcount ?? 0
-    );
+  function headcountAt(key: string, day: string): number {
+    return report?.headcount.find((row) => lineShiftKey(row) === key && row.work_date === day)?.headcount ?? 0;
   }
 
   return (
@@ -113,19 +136,21 @@ export function ReportsPage() {
         <input
           type="date"
           value={filters.start_date}
-          onChange={(e) => setFilters((f) => ({ ...f, start_date: e.target.value }))}
+          onChange={(e) => setDate('start_date', e.target.value)}
           className="rounded-lg border border-x-border px-3 py-1.5 text-sm"
         />
         <span className="text-sm text-slate-400">{t('reports.to')}</span>
         <input
           type="date"
           value={filters.end_date}
-          onChange={(e) => setFilters((f) => ({ ...f, end_date: e.target.value }))}
+          onChange={(e) => setDate('end_date', e.target.value)}
           className="rounded-lg border border-x-border px-3 py-1.5 text-sm"
         />
       </div>
 
-      {isLoading ? (
+      {isError ? (
+        <p className="text-sm text-rose-600">{t('reports.load_error')}</p>
+      ) : isPending ? (
         <p className="text-sm text-slate-500">{t('common.loading')}</p>
       ) : (
         <>
