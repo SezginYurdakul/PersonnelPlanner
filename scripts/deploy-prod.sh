@@ -28,7 +28,10 @@ compose() {
 }
 
 echo "Starting production deploy..."
-compose up -d --build --remove-orphans
+# --pull fetches the newest base images (php:8.3-fpm, python, node, nginx), so a deploy also
+# brings in their security fixes instead of reusing an old cached base.
+compose build --pull
+compose up -d --remove-orphans
 
 echo
 echo "Waiting for backend health..."
