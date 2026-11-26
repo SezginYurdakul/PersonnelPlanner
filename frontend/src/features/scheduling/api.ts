@@ -1,4 +1,5 @@
 import { apiClient } from '../../api/client';
+import { downloadFile } from '../../lib/download';
 import type {
   AlternativeCandidatesQuery,
   AssignmentMutationResult,
@@ -105,4 +106,13 @@ export async function fetchAlternativeCandidates(
     { params: query },
   );
   return data.data;
+}
+
+// The weekly plan to print, one row per person, with labels and day names in `locale`.
+export async function downloadSchedulePdf(id: number, locale: string): Promise<void> {
+  await downloadFile(`/schedules/${id}/export/pdf`, { locale }, 'plan.pdf');
+}
+
+export async function downloadScheduleExcel(id: number, locale: string): Promise<void> {
+  await downloadFile(`/schedules/${id}/export/excel`, { locale }, 'plan.xlsx');
 }

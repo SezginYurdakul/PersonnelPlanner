@@ -17,6 +17,7 @@ use App\Modules\Reporting\Http\Controllers\ReportController;
 use App\Modules\Scheduling\Http\Controllers\AlternativeCandidateController;
 use App\Modules\Scheduling\Http\Controllers\EmployeeScheduleController;
 use App\Modules\Scheduling\Http\Controllers\ScheduleController;
+use App\Modules\Scheduling\Http\Controllers\ScheduleExportController;
 use App\Modules\Scheduling\Http\Controllers\ScheduleSuggestionController;
 use App\Modules\Scheduling\Http\Controllers\SelfServiceScheduleAcknowledgmentController;
 use App\Modules\Scheduling\Http\Controllers\ShiftAssignmentController;
@@ -114,6 +115,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/schedules/{schedule}/submit', [ScheduleController::class, 'submit']);
             Route::get('/schedules/{schedule}/alternative-candidates', [AlternativeCandidateController::class, 'index']);
             Route::get('/schedules/{schedule}/acknowledgments', [ScheduleController::class, 'acknowledgments']);
+            Route::get('/schedules/{schedule}/export/pdf', [ScheduleExportController::class, 'pdf']);
+            Route::get('/schedules/{schedule}/export/excel', [ScheduleExportController::class, 'excel']);
 
             Route::middleware('role:super_admin')->group(function () {
                 Route::post('/schedules/{schedule}/approve', [ScheduleController::class, 'approve']);
