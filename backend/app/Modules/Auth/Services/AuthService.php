@@ -100,6 +100,13 @@ final class AuthService implements AuthServiceContract
         return $user;
     }
 
+    public function updateLocale(User $user, string $locale): User
+    {
+        $user->update(['locale' => $locale]);
+
+        return $user;
+    }
+
     public function activateUser(User $user): User
     {
         $user->update(['is_active' => true, 'activated_at' => now()]);

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
+import { LanguageSelect } from '../LanguageSelect';
 
 const tabItems = [
   { to: '/me/dashboard', labelKey: 'employee_nav.dashboard', icon: 'fa-house' },
@@ -37,6 +38,7 @@ export function EmployeeAppLayout({ children }: { children: ReactNode }) {
           <span className="text-sm font-extrabold tracking-wide">{user?.employee?.first_name ?? user?.name}</span>
         </div>
         <div className="flex items-center gap-1">
+          <LanguageSelect className="mr-1" />
           {isAdmin && (
             <Link
               to="/"

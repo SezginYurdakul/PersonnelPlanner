@@ -1,5 +1,5 @@
 import { apiClient, ensureCsrfCookie } from '../../api/client';
-import type { AuthUser, LoginPayload } from '../../types/auth';
+import type { AuthUser, Locale, LoginPayload } from '../../types/auth';
 
 interface ApiEnvelope<T> {
   data: T;
@@ -13,6 +13,11 @@ export async function login(payload: LoginPayload): Promise<AuthUser> {
 
 export async function logout(): Promise<void> {
   await apiClient.post('/auth/logout');
+}
+
+export async function updateLocale(locale: Locale): Promise<AuthUser> {
+  const { data } = await apiClient.put<ApiEnvelope<AuthUser>>('/auth/locale', { locale });
+  return data.data;
 }
 
 export async function fetchCurrentUser(): Promise<AuthUser> {

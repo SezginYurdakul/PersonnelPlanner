@@ -40,6 +40,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::put('/auth/locale', [AuthController::class, 'updateLocale']);
 
         // Employee self-service surface (ProjectPlan.md §15/§8b) - open to both `admin` and
         // `user` roles, since an admin account may also be a linked Employee. Per-endpoint

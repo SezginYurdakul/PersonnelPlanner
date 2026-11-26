@@ -52,4 +52,9 @@ export default defineConfig({
   server: {
     allowedHosts: ['localhost', 'frontend', '.docker.internal'],
   },
+  optimizeDeps: {
+    // Pre-bundled with dayjs itself: found only on first use, the locales were bundled in a
+    // later pass whose shared chunk didn't match dayjs's, and the dev app failed to start.
+    include: ['dayjs', 'dayjs/locale/tr', 'dayjs/locale/nl', 'dayjs/locale/es', 'dayjs/locale/ro', 'dayjs/locale/uk'],
+  },
 })

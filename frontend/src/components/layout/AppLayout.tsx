@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth/AuthContext';
+import { LanguageSelect } from '../LanguageSelect';
 
 const navItems = [
   { to: '/', labelKey: 'nav.dashboard', icon: 'fa-chart-pie' },
@@ -20,6 +21,7 @@ const navItems = [
 ];
 
 function BrandHeader() {
+  const { t } = useTranslation();
   return (
     <div className="relative flex h-20 items-center overflow-hidden border-b border-x-brown-mid bg-x-brown-dark px-6">
       <div className="absolute -bottom-4 -right-4 h-20 w-20 rounded-full bg-x-gold/10 blur-xl" />
@@ -30,7 +32,7 @@ function BrandHeader() {
         <div>
           <span className="block text-base font-extrabold tracking-wider text-white">BAKKERIJ X</span>
           <span className="block text-[10px] font-semibold uppercase tracking-widest text-amber-300/80">
-            Personeelsplanning
+            {t('app.subtitle')}
           </span>
         </div>
       </div>
@@ -85,6 +87,7 @@ function UserFooter() {
 
   return (
     <div className="border-t border-x-brown-mid bg-x-brown-dark p-4">
+      <LanguageSelect fullWidth className="mb-3" />
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-500/30 bg-x-brown-mid font-bold text-amber-300">
@@ -156,6 +159,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <i className="fa-solid fa-bars text-xl" />
           </button>
           <span className="ml-3 text-sm font-extrabold text-x-brown">BAKKERIJ X</span>
+          <LanguageSelect tone="light" className="ml-auto" />
         </header>
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</main>
       </div>

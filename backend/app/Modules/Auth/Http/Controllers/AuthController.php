@@ -8,6 +8,7 @@ use App\Modules\Auth\Contracts\AuthServiceContract;
 use App\Modules\Auth\Http\Requests\CompleteInvitationRequest;
 use App\Modules\Auth\Http\Requests\InviteUserRequest;
 use App\Modules\Auth\Http\Requests\LoginRequest;
+use App\Modules\Auth\Http\Requests\UpdateLocaleRequest;
 use App\Modules\Auth\Http\Resources\AuthUserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,13 @@ class AuthController extends Controller
     public function me(Request $request): AuthUserResource
     {
         return new AuthUserResource($request->user()->loadMissing('employee'));
+    }
+
+    public function updateLocale(UpdateLocaleRequest $request): AuthUserResource
+    {
+        $user = $this->authService->updateLocale($request->user(), $request->string('locale')->toString());
+
+        return new AuthUserResource($user->loadMissing('employee'));
     }
 
     public function invite(InviteUserRequest $request): AuthUserResource

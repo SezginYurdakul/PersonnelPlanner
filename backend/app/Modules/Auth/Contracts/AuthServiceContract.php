@@ -37,4 +37,9 @@ interface AuthServiceContract
      * Admin action: the second, separate approval step - flips `is_active` to true.
      */
     public function activateUser(User $user): User;
+
+    /**
+     * The user's own language: the UI, API messages and their notifications follow it.
+     */
+    public function updateLocale(User $user, string $locale): User;
 }

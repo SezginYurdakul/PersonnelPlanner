@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Auth\Http\Middleware\UseRequestLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+
+        // After the stateful-API middleware, so a logged-in user's session is already read.
+        $middleware->appendToGroup('api', UseRequestLocale::class);
 
         // Only nginx reaches php-fpm; in production it sits behind the Cloudflare Tunnel, whose
         // X-Forwarded-* headers carry the visitor's IP and https.
