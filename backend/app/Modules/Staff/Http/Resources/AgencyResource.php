@@ -2,10 +2,11 @@
 
 namespace App\Modules\Staff\Http\Resources;
 
+use App\Modules\Staff\Models\Agency;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Modules\Staff\Models\Agency */
+/** @mixin Agency */
 class AgencyResource extends JsonResource
 {
     /**

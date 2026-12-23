@@ -7,3 +7,6 @@ requires-python = ">=3.12"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "time_limited: runs into the solver's time limits, so a slow or busy machine can end on a worse roster and fail",
+]

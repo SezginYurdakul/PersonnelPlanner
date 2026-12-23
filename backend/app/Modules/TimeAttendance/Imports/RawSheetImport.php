@@ -10,6 +10,4 @@ use Maatwebsite\Excel\Concerns\Import;
  * OnEachRow, etc.), it always works directly with the plain nested array Excel::toArray()
  * returns (sheet index => rows => columns).
  */
-class RawSheetImport implements Import
-{
-}
+class RawSheetImport implements Import {}

@@ -10,9 +10,7 @@ use Illuminate\Http\Request;
 
 class ShiftNoticeController extends Controller
 {
-    public function __construct(private readonly ShiftNoticeServiceContract $notices)
-    {
-    }
+    public function __construct(private readonly ShiftNoticeServiceContract $notices) {}
 
     public function index(Request $request)
     {

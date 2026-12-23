@@ -1,0 +1,18 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+    # Findings from before Larastan was added; new code has to be clean.
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    # The models declare their casts in casts(), not in a $casts property.
+    parseModelCastsMethod: true
+    paths:
+        - app
+        - database/factories
+        - database/seeders
+        - routes
+    # One process per CPU core otherwise, which can use up a workstation's memory.
+    parallel:
+        maximumNumberOfProcesses: 2

@@ -12,7 +12,7 @@ final readonly class ParsedRow
 {
     /**
      * @param  array<int, array{start: string, end: string}>  $breakIntervals  empty for the
-     *   Simple shape; one entry per break-start/break-end pair for the Detailed shape.
+     *                                                                         Simple shape; one entry per break-start/break-end pair for the Detailed shape.
      */
     public function __construct(
         public int $sourceRowNumber,
@@ -22,6 +22,5 @@ final readonly class ParsedRow
         public string $clockOut,
         public int $breakMinutes,
         public array $breakIntervals = [],
-    ) {
-    }
+    ) {}
 }

@@ -2,11 +2,12 @@
 
 namespace App\Modules\Leave\Http\Resources;
 
+use App\Modules\Leave\Models\LeaveRequest;
 use App\Modules\Staff\Http\Resources\EmployeeResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Modules\Leave\Models\LeaveRequest */
+/** @mixin LeaveRequest */
 class LeaveRequestResource extends JsonResource
 {
     /**

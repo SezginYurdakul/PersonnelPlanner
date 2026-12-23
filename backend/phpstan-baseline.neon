@@ -1,0 +1,409 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Using nullsafe property access "\?\-\>locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Auth/Http/Middleware/UseRequestLocale.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\CompanySettingFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/CompanySettings/Models/CompanySetting.php
+
+		-
+			message: '#^Type Database\\Factories\\CompanySettingFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\CompanySettingFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/CompanySettings/Models/CompanySetting.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Modules/Leave/Http/Resources/LeaveRequestResource.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\LeaveRequestFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Leave/Models/LeaveRequest.php
+
+		-
+			message: '#^Type Database\\Factories\\LeaveRequestFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\LeaveRequestFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Leave/Models/LeaveRequest.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\LeaveTypeFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Leave/Models/LeaveType.php
+
+		-
+			message: '#^Type Database\\Factories\\LeaveTypeFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\LeaveTypeFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Leave/Models/LeaveType.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\LineFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Lines/Models/Line.php
+
+		-
+			message: '#^Type Database\\Factories\\LineFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\LineFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Lines/Models/Line.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\PayRateSurchargeRuleFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Lines/Models/PayRateSurchargeRule.php
+
+		-
+			message: '#^Type Database\\Factories\\PayRateSurchargeRuleFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\PayRateSurchargeRuleFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Lines/Models/PayRateSurchargeRule.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\SchedulingRoleFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Lines/Models/SchedulingRole.php
+
+		-
+			message: '#^Type Database\\Factories\\SchedulingRoleFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\SchedulingRoleFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Lines/Models/SchedulingRole.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\ShiftPatternFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Lines/Models/ShiftPattern.php
+
+		-
+			message: '#^Type Database\\Factories\\ShiftPatternFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\ShiftPatternFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Lines/Models/ShiftPattern.php
+
+		-
+			message: '#^Parameter \#2 \$shiftStart of method App\\Modules\\Lines\\Contracts\\PayRateSurchargeRuleServiceContract\:\:computeShiftCost\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Reporting/Services/ReportingService.php
+
+		-
+			message: '#^Parameter \#3 \$shiftEnd of method App\\Modules\\Lines\\Contracts\\PayRateSurchargeRuleServiceContract\:\:computeShiftCost\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Reporting/Services/ReportingService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Modules/Reporting/Services/ReportingService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Modules/Scheduling/Http/Controllers/EmployeeScheduleController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Http/Resources/EmployeeScheduleDayResource.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Http/Resources/ScheduleResource.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Http/Resources/ShiftAssignmentResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Carbon\:\:floatDiffInHours\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Modules/Scheduling/RuleEngine/Rules/MinRestBetweenShiftsRule.php
+
+		-
+			message: '#^Parameter \#1 \$assignmentsByEmployeeId of method App\\Modules\\Scheduling\\Services\\AlternativeCandidateService\:\:currentWeekFairScores\(\) expects Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, App\\Modules\\Scheduling\\Models\\ShiftAssignment\>\>, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Scheduling\\Models\\ShiftAssignment\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Scheduling/Services/AlternativeCandidateService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Carbon\:\:floatDiffInHours\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Modules/Scheduling/Services/EffectiveWorkedHoursCalculator.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>slot_type" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Services/EmployeeFairnessScoreService.php
+
+		-
+			message: '#^Parameter \#1 \$weekStartDate of method App\\Modules\\Scheduling\\Services\\MandatoryCoverageChecker\:\:weekDays\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Scheduling/Services/MandatoryCoverageChecker.php
+
+		-
+			message: '#^Parameter \#4 \$exclusionSet of method App\\Modules\\Scheduling\\Services\\MandatoryCoverageChecker\:\:isLineOpenForSlot\(\) expects Illuminate\\Support\\Collection\<string, true\>, Illuminate\\Support\\Collection\<string, bool\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Modules/Scheduling/Services/MandatoryCoverageChecker.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>shift_pattern_group_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Services/MandatoryCoverageChecker.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Carbon\:\:floatDiffInHours\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Modules/Scheduling/Services/RosterPlanner.php
+
+		-
+			message: '#^Method App\\Modules\\Scheduling\\Services\\RosterPlanner\:\:previousTypes\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<\(int\|string\), int\<min, \-1\>\|int\<1, max\>\|non\-falsy\-string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Scheduling/Services/RosterPlanner.php
+
+		-
+			message: '#^Method App\\Modules\\Scheduling\\Services\\RosterPlanner\:\:withPaidHours\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, non\-empty\-array\<string, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Scheduling/Services/RosterPlanner.php
+
+		-
+			message: '#^Parameter \#1 \$slots of method App\\Modules\\Scheduling\\Services\\RosterPlanner\:\:withPaidHours\(\) expects Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, Illuminate\\Support\\Collection\<int, array\{date\: string, slot_type\: string, line_id\: int, role_id\: int, start\: Illuminate\\Support\\Carbon, end\: Illuminate\\Support\\Carbon, min\: int, max\: int\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Scheduling/Services/RosterPlanner.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>max_weekly_hours" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Services/RosterPlanner.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>min_weekly_hours" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Services/RosterPlanner.php
+
+		-
+			message: '#^Method App\\Modules\\Scheduling\\Services\\ScheduleAcknowledgmentService\:\:statusFor\(\) should return Illuminate\\Support\\Collection\<int, array\{employee\: App\\Modules\\Staff\\Models\\Employee, acknowledged\: bool, acknowledged_at\: Illuminate\\Support\\Carbon\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{employee\: App\\Modules\\Staff\\Models\\Employee, acknowledged\: bool, acknowledged_at\: Carbon\\Carbon\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Scheduling/Services/ScheduleAcknowledgmentService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Carbon\:\:floatDiffInHours\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Modules/Scheduling/Services/ScheduleSuggestionService.php
+
+		-
+			message: '#^Method App\\Modules\\Scheduling\\Services\\ScheduleSuggestionService\:\:buildLineSlotExclusionSet\(\) should return Illuminate\\Support\\Collection\<string, true\> but returns Illuminate\\Support\\Collection\<string, bool\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Scheduling/Services/ScheduleSuggestionService.php
+
+		-
+			message: '#^Method App\\Modules\\Scheduling\\Services\\ScheduleSuggestionService\:\:buildRoleSlotExclusionSet\(\) should return Illuminate\\Support\\Collection\<string, true\> but returns Illuminate\\Support\\Collection\<string, bool\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Scheduling/Services/ScheduleSuggestionService.php
+
+		-
+			message: '#^Method App\\Modules\\Scheduling\\Services\\ScheduleSuggestionService\:\:placePlannedShiftLeads\(\) should return Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<int, array\{employee\: App\\Modules\\Staff\\Models\\Employee, role\: App\\Modules\\Lines\\Models\\SchedulingRole, line_id\?\: int\|null\}\>\> but returns Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Scheduling/Services/ScheduleSuggestionService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Modules/Scheduling/Services/ScheduleSuggestionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Services/ScheduleSuggestionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>max_weekly_hours" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Services/ShiftAssignmentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>max_weekly_hours" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Scheduling/Services/SlotCandidateRanker.php
+
+		-
+			message: '#^Parameter \#1 \$items of method Illuminate\\Support\\Collection\<string,\(array\|string\)\>\:\:union\(\) expects Illuminate\\Contracts\\Support\\Arrayable\<string, \(array\|string\)\>\|iterable\<string, \(array\|string\)\>, Illuminate\\Support\\Collection\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Scheduling/Services/WeeklyScheduleSheetService.php
+
+		-
+			message: '#^Parameter \#2 \$days of method App\\Modules\\Scheduling\\Services\\WeeklyScheduleSheetService\:\:row\(\) expects list\<Illuminate\\Support\\Carbon\>, array\{Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Scheduling/Services/WeeklyScheduleSheetService.php
+
+		-
+			message: '#^Parameter \$days of class App\\Modules\\Scheduling\\DTOs\\WeeklyScheduleSheetData constructor expects list\<Illuminate\\Support\\Carbon\>, array\{Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon, Carbon\\Carbon\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Modules/Scheduling/Services/WeeklyScheduleSheetService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/ShiftNotices/Http/Resources/ShiftNoticeResource.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\ShiftNoticeFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/ShiftNotices/Models/ShiftNotice.php
+
+		-
+			message: '#^Type Database\\Factories\\ShiftNoticeFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\ShiftNoticeFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/ShiftNotices/Models/ShiftNotice.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Staff/Http/Controllers/SelfServiceProfileController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Modules/Staff/Http/Resources/EmploymentTermResource.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\AgencyFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Staff/Models/Agency.php
+
+		-
+			message: '#^Type Database\\Factories\\AgencyFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\AgencyFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Staff/Models/Agency.php
+
+		-
+			message: '#^Access to an undefined property App\\Modules\\Lines\\Models\\SchedulingRole\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Modules/Staff/Models/Employee.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\EmployeeFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Staff/Models/Employee.php
+
+		-
+			message: '#^Type Database\\Factories\\EmployeeFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\EmployeeFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Staff/Models/Employee.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\EmploymentTermFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/Staff/Models/EmploymentTerm.php
+
+		-
+			message: '#^Type Database\\Factories\\EmploymentTermFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\EmploymentTermFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/Staff/Models/EmploymentTerm.php
+
+		-
+			message: '#^Method App\\Modules\\Staff\\Services\\EmployeeService\:\:syncRoleExclusions\(\) should return Illuminate\\Support\\Collection\<int, App\\Modules\\Lines\\Models\\SchedulingRole\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Staff\\Models\\EmployeeRoleExclusion\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Modules/Staff/Services/EmployeeService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Modules/TimeAttendance/Http/Resources/TimeClockEntryResource.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\TimeClockBreakFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/TimeAttendance/Models/TimeClockBreak.php
+
+		-
+			message: '#^Type Database\\Factories\\TimeClockBreakFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\TimeClockBreakFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/TimeAttendance/Models/TimeClockBreak.php
+
+		-
+			message: '#^PHPDoc tag @use has invalid type Database\\Factories\\TimeClockEntryFactory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Modules/TimeAttendance/Models/TimeClockEntry.php
+
+		-
+			message: '#^Type Database\\Factories\\TimeClockEntryFactory in generic type Illuminate\\Database\\Eloquent\\Factories\\HasFactory\<Database\\Factories\\TimeClockEntryFactory\> in PHPDoc tag @use is not subtype of template type TFactory of Illuminate\\Database\\Eloquent\\Factories\\Factory of trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Modules/TimeAttendance/Models/TimeClockEntry.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Notifications/ScheduleChanged.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Notifications/ScheduleCorrected.php

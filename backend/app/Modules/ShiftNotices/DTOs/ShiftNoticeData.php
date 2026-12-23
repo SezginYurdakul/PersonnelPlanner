@@ -10,8 +10,7 @@ final readonly class ShiftNoticeData
         public string $type,
         public ?int $delayMinutes,
         public ?string $note,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, mixed>

@@ -2,10 +2,11 @@
 
 namespace App\Modules\TimeAttendance\Http\Resources;
 
+use App\Modules\TimeAttendance\DTOs\ImportSummaryData;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Modules\TimeAttendance\DTOs\ImportSummaryData */
+/** @mixin ImportSummaryData */
 class ImportSummaryResource extends JsonResource
 {
     /**

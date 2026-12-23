@@ -15,8 +15,7 @@ final readonly class ImportRowResult
         public ?int $entryId = null,
         public ?string $errorCode = null,
         public ?string $errorMessage = null,
-    ) {
-    }
+    ) {}
 
     public static function imported(int $sourceRowNumber, int $entryId): self
     {

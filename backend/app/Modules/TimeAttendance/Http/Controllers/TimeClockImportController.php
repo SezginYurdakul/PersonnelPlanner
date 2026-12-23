@@ -10,9 +10,7 @@ use App\Modules\TimeAttendance\Http\Resources\ImportSummaryResource;
 
 class TimeClockImportController extends Controller
 {
-    public function __construct(private readonly TimeClockImportServiceContract $imports)
-    {
-    }
+    public function __construct(private readonly TimeClockImportServiceContract $imports) {}
 
     public function preview(PreviewImportRequest $request)
     {

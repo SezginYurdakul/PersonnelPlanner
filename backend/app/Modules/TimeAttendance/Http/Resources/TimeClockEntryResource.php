@@ -3,10 +3,11 @@
 namespace App\Modules\TimeAttendance\Http\Resources;
 
 use App\Modules\Staff\Http\Resources\EmployeeResource;
+use App\Modules\TimeAttendance\Models\TimeClockEntry;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Modules\TimeAttendance\Models\TimeClockEntry */
+/** @mixin TimeClockEntry */
 class TimeClockEntryResource extends JsonResource
 {
     /**

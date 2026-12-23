@@ -2,16 +2,20 @@
 
 Input data only: the solver knows nothing about these people or this shift layout.
 """
+import os
 from datetime import date, datetime, time, timedelta
 
 START = date(2026, 11, 1)  # a Sunday: the week runs from Sunday night to Saturday afternoon
 STARTS = {'night': time(0), 'day': time(8), 'afternoon': time(16)}
 DAY_ONLY = [{'weekday': d, 'type': t} for d in range(1, 8) for t in ('night', 'afternoon')]
 NO_MONDAY = [{'weekday': 1}]
-TEST_SECONDS = {
+# How far the solver gets within these limits depends on the machine: a slower or busy one needs
+# more time to reach the same roster (see the time_limited marker in pyproject.toml).
+TIME_FACTOR = float(os.environ.get('SOLVER_TIME_FACTOR', '1'))
+TEST_SECONDS = {stage: seconds * TIME_FACTOR for stage, seconds in {
     'coverage': 10, 'single_type': 10, 'mixed_share': 10, 'contract': 10, 'over_max': 10, 'short_share': 10,
     'rotation': 30, 'fairness': 20, 'weekend': 15,
-}
+}.items()}
 
 
 def lead(id, name, previous_type=None, unavailable=(), hours=40):

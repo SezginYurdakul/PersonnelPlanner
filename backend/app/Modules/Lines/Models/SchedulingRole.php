@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property 'station'|'line'|'none'|'shift_lead'|'flexible'|null $attachment_type widened by raw SQL, which Larastan can't read from the migrations
+ */
 #[Fillable([
     'name',
     'line_id',

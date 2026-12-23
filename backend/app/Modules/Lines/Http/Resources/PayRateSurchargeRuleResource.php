@@ -2,10 +2,11 @@
 
 namespace App\Modules\Lines\Http\Resources;
 
+use App\Modules\Lines\Models\PayRateSurchargeRule;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Modules\Lines\Models\PayRateSurchargeRule */
+/** @mixin PayRateSurchargeRule */
 class PayRateSurchargeRuleResource extends JsonResource
 {
     /**

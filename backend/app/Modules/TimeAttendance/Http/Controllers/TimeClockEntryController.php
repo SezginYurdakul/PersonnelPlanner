@@ -13,9 +13,7 @@ use Illuminate\Http\Response;
 
 class TimeClockEntryController extends Controller
 {
-    public function __construct(private readonly TimeClockEntryServiceContract $entries)
-    {
-    }
+    public function __construct(private readonly TimeClockEntryServiceContract $entries) {}
 
     public function index(Request $request)
     {

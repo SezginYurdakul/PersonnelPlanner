@@ -2,10 +2,11 @@
 
 namespace App\Modules\Leave\Http\Resources;
 
+use App\Modules\Leave\Models\LeaveType;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Modules\Leave\Models\LeaveType */
+/** @mixin LeaveType */
 class LeaveTypeResource extends JsonResource
 {
     /**

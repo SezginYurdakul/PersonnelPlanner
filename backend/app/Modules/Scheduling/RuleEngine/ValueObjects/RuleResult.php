@@ -12,8 +12,7 @@ final readonly class RuleResult
         public string $ruleKey,
         public string $status,
         public ?string $message = null,
-    ) {
-    }
+    ) {}
 
     public static function pass(string $ruleKey): self
     {

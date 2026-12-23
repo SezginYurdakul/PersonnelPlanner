@@ -15,9 +15,7 @@ use Illuminate\Support\Collection;
  */
 final class RuleEngine
 {
-    public function __construct(private readonly Container $container)
-    {
-    }
+    public function __construct(private readonly Container $container) {}
 
     /**
      * @return Collection<int, RuleResult>

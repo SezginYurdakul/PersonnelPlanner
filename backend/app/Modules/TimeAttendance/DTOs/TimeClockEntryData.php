@@ -11,8 +11,7 @@ final readonly class TimeClockEntryData
         public string $clockOut,
         public int $breakMinutes,
         public ?int $shiftAssignmentId = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, mixed>

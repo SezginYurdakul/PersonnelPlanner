@@ -20,8 +20,7 @@ class SelfServiceLeaveRequestController extends Controller
     public function __construct(
         private readonly LeaveRequestServiceContract $leaveRequests,
         private readonly AnnualLeaveNoticeChecker $noticeChecker,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {

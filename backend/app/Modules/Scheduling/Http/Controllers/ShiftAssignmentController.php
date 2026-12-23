@@ -11,12 +11,11 @@ use App\Modules\Scheduling\Http\Resources\ShiftAssignmentResource;
 use App\Modules\Scheduling\Models\Schedule;
 use App\Modules\Scheduling\Models\ShiftAssignment;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 
 class ShiftAssignmentController extends Controller
 {
-    public function __construct(private readonly ShiftAssignmentServiceContract $assignments)
-    {
-    }
+    public function __construct(private readonly ShiftAssignmentServiceContract $assignments) {}
 
     public function store(StoreShiftAssignmentRequest $request)
     {
@@ -49,7 +48,7 @@ class ShiftAssignmentController extends Controller
     }
 
     /**
-     * @param  array{assignment: ShiftAssignment, rule_results: \Illuminate\Support\Collection}  $result
+     * @param  array{assignment: ShiftAssignment, rule_results: Collection}  $result
      */
     private function mutationResponse(array $result)
     {

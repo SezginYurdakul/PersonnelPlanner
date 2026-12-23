@@ -21,8 +21,7 @@ class SelfServiceShiftNoticeController extends Controller
     public function __construct(
         private readonly ShiftNoticeServiceContract $notices,
         private readonly ShiftNoticeEligibilityChecker $eligibilityChecker,
-    ) {
-    }
+    ) {}
 
     public function eligibility(Request $request): JsonResponse
     {

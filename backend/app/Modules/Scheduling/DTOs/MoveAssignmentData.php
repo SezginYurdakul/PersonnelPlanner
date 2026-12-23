@@ -13,6 +13,5 @@ final readonly class MoveAssignmentData
         public ?int $shiftPatternId,
         public string $workDate,
         public bool $confirmOverride = false,
-    ) {
-    }
+    ) {}
 }

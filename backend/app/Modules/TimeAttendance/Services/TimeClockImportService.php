@@ -2,21 +2,20 @@
 
 namespace App\Modules\TimeAttendance\Services;
 
-use App\Modules\TimeAttendance\Contracts\TimeClockImportServiceContract;
-use App\Modules\TimeAttendance\DTOs\ColumnMappingData;
-use App\Modules\TimeAttendance\DTOs\ImportSummaryData;
-use App\Modules\TimeAttendance\Imports\RawSheetImport;
-use App\Modules\TimeAttendance\Parsing\DetailedShapeParser;
-use App\Modules\TimeAttendance\Parsing\SimpleShapeParser;
 use App\Modules\Scheduling\Models\ShiftAssignment;
 use App\Modules\Staff\Models\Employee;
+use App\Modules\TimeAttendance\Contracts\TimeClockImportServiceContract;
+use App\Modules\TimeAttendance\DTOs\ColumnMappingData;
 use App\Modules\TimeAttendance\DTOs\ImportRowResult;
+use App\Modules\TimeAttendance\DTOs\ImportSummaryData;
+use App\Modules\TimeAttendance\Imports\RawSheetImport;
 use App\Modules\TimeAttendance\Models\TimeClockEntry;
+use App\Modules\TimeAttendance\Parsing\DetailedShapeParser;
 use App\Modules\TimeAttendance\Parsing\ParsedRow;
+use App\Modules\TimeAttendance\Parsing\SimpleShapeParser;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 final class TimeClockImportService implements TimeClockImportServiceContract
@@ -28,8 +27,7 @@ final class TimeClockImportService implements TimeClockImportServiceContract
     public function __construct(
         private readonly SimpleShapeParser $simpleShapeParser,
         private readonly DetailedShapeParser $detailedShapeParser,
-    ) {
-    }
+    ) {}
 
     public function preview(string $shape, UploadedFile $file): array
     {
@@ -66,7 +64,7 @@ final class TimeClockImportService implements TimeClockImportServiceContract
      */
     private function readRawRows(string $storedPath): array
     {
-        $sheets = Excel::toArray(new RawSheetImport(), $storedPath, self::STORAGE_DISK);
+        $sheets = Excel::toArray(new RawSheetImport, $storedPath, self::STORAGE_DISK);
 
         return $sheets[0] ?? [];
     }

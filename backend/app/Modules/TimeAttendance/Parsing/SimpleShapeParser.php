@@ -12,7 +12,7 @@ final class SimpleShapeParser
 {
     /**
      * @param  array<int, array<string, mixed>>  $rawRows  header-keyed rows (see
-     *   TimeClockImportService::indexRowsByHeader())
+     *                                                     TimeClockImportService::indexRowsByHeader())
      * @return array<int, ParsedRow>
      */
     public function parse(array $rawRows, ColumnMappingData $mapping): array

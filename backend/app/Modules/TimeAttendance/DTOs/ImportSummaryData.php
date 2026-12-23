@@ -13,8 +13,7 @@ final readonly class ImportSummaryData
         public int $importedCount,
         public int $errorCount,
         public Collection $errors,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  Collection<int, ImportRowResult>  $results

@@ -16,8 +16,7 @@ final readonly class ShiftAssignmentData
         public string $source,
         public ?string $notes,
         public bool $confirmOverride = false,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, mixed>

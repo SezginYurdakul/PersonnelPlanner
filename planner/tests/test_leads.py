@@ -48,6 +48,7 @@ def weekly_types(report, name):
     return [next((row['types'] for row in week['employees'] if row['name'] == name), []) for week in report['weeks']]
 
 
+@pytest.mark.time_limited
 def test_current_six_leads():
     report = plan(problem(current_leads()))
     summary = check(report)
@@ -70,6 +71,7 @@ def test_current_six_leads():
     assert spread(per_lead(report, 'rotation_breaks')) <= 2
 
 
+@pytest.mark.time_limited
 def test_one_lead_fewer():
     report = plan(problem([e for e in current_leads() if e['name'] != 'Kars']))
     summary = check(report)
@@ -85,6 +87,7 @@ def test_one_lead_fewer():
     assert set(per_lead(report, 'extra_shift_types').values()) == {3}
 
 
+@pytest.mark.time_limited
 def test_one_lead_more():
     leads = current_leads() + [lead(7, 'New lead')]
     report = plan(problem(leads))

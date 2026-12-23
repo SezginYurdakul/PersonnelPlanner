@@ -19,6 +19,5 @@ final readonly class ColumnMappingData
         public ?string $breakMinutes = null,
         public ?string $eventTime = null,
         public ?string $eventType = null,
-    ) {
-    }
+    ) {}
 }
