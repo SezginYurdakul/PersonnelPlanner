@@ -4,10 +4,12 @@ namespace App\Modules\Scheduling\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Scheduling\Contracts\ScheduleServiceContract;
-use App\Modules\Scheduling\DTOs\ScheduleData;
 use App\Modules\Scheduling\Exceptions\ScheduleCannotBeApprovedException;
 use App\Modules\Scheduling\Exceptions\ScheduleHasLeaveConflictsException;
 use App\Modules\Scheduling\Http\Requests\RejectScheduleRequest;
+use App\Modules\Scheduling\Http\Requests\StoreScheduleRequest;
+use App\Modules\Scheduling\Http\Requests\UnlockScheduleRequest;
+use App\Modules\Scheduling\Http\Requests\UpdateScheduleRequest;
 use App\Modules\Scheduling\Http\Resources\LeaveConflictResource;
 use App\Modules\Scheduling\Http\Resources\ScheduleAcknowledgmentStatusResource;
 use App\Modules\Scheduling\Http\Resources\ScheduleResource;
@@ -35,19 +37,12 @@ class ScheduleController extends Controller
         return new ScheduleResource($this->schedules->find($schedule));
     }
 
-    public function store(Request $request): ScheduleResource
+    public function store(StoreScheduleRequest $request): ScheduleResource
     {
-        $data = new ScheduleData(
-            weekStartDate: $request->string('week_start_date')->toString(),
-            createdBy: $request->user()->id,
-            label: $request->filled('label') ? $request->string('label')->toString() : null,
-            note: $request->filled('note') ? $request->string('note')->toString() : null,
-        );
-
-        return new ScheduleResource($this->schedules->create($data));
+        return new ScheduleResource($this->schedules->create($request->toDto()));
     }
 
-    public function update(Request $request, Schedule $schedule): ScheduleResource
+    public function update(UpdateScheduleRequest $request, Schedule $schedule): ScheduleResource
     {
         $schedule = $this->schedules->updateNote(
             $schedule,
@@ -94,7 +89,7 @@ class ScheduleController extends Controller
         return new ScheduleResource($this->schedules->reject($schedule, $request->user(), $request->string('note')->toString()));
     }
 
-    public function unlock(Request $request, Schedule $schedule): ScheduleResource
+    public function unlock(UnlockScheduleRequest $request, Schedule $schedule): ScheduleResource
     {
         $note = $request->filled('note') ? $request->string('note')->toString() : null;
 
