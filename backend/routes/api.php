@@ -31,11 +31,12 @@ use App\Modules\TimeAttendance\Http\Controllers\TimeClockImportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     // Public, token-only (ProjectPlan.md §8g) - the invited person hasn't authenticated
     // yet, this request *is* the identity check.
-    Route::post('/auth/complete-invitation', [AuthController::class, 'completeInvitation']);
+    Route::post('/auth/complete-invitation', [AuthController::class, 'completeInvitation'])
+        ->middleware('throttle:complete-invitation');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);

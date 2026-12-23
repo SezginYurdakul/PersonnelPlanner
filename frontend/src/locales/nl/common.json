@@ -2,7 +2,7 @@
   "app.name": "Bakkerij X",
   "app.subtitle": "Personeelsplanning",
   "auth.login.title": "Inloggen",
-  "auth.login.email": "E-mail",
+  "auth.login.email": "E-mail of gebruikersnaam",
   "auth.login.password": "Wachtwoord",
   "auth.login.submit": "Inloggen",
   "auth.login.error": "Deze gegevens komen niet overeen met onze administratie.",

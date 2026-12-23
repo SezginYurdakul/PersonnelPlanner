@@ -4,10 +4,13 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { isAxiosError } from 'axios';
 import { useAuth } from './AuthContext';
 
+// The login field takes an email address or a plain login name (e.g. "superadmin"),
+// so it is not validated as an email.
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().min(1),
   password: z.string().min(1),
 });
 
@@ -32,8 +35,10 @@ export function LoginPage() {
     try {
       await login(values);
       navigate('/', { replace: true });
-    } catch {
-      setServerError(t('auth.login.error'));
+    } catch (error) {
+      // Too many attempts: the API says how long to wait, in the UI's language.
+      const throttled = isAxiosError<{ message?: string }>(error) && error.response?.status === 429;
+      setServerError((throttled && error.response?.data.message) || t('auth.login.error'));
     }
   }
 
@@ -64,7 +69,10 @@ export function LoginPage() {
         </label>
         <input
           id="email"
-          type="email"
+          type="text"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
           className="mb-3 w-full rounded-xl border border-x-border bg-x-cream px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-x-gold"
           {...register('email')}
         />

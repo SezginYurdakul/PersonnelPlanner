@@ -2,7 +2,7 @@
   "app.name": "Bakkerij X",
   "app.subtitle": "Планування персоналу",
   "auth.login.title": "Вхід",
-  "auth.login.email": "Електронна пошта",
+  "auth.login.email": "Електронна пошта або ім'я користувача",
   "auth.login.password": "Пароль",
   "auth.login.submit": "Увійти",
   "auth.login.error": "Ці облікові дані не збігаються з нашими записами.",

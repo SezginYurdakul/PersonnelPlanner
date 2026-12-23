@@ -2,7 +2,7 @@
   "app.name": "Bakkerij X",
   "app.subtitle": "Planificarea personalului",
   "auth.login.title": "Autentificare",
-  "auth.login.email": "E-mail",
+  "auth.login.email": "E-mail sau nume de utilizator",
   "auth.login.password": "Parolă",
   "auth.login.submit": "Autentificare",
   "auth.login.error": "Aceste date de autentificare nu corespund înregistrărilor noastre.",

@@ -2,7 +2,7 @@
   "app.name": "Bakkerij X",
   "app.subtitle": "Planificación de personal",
   "auth.login.title": "Iniciar sesión",
-  "auth.login.email": "Correo electrónico",
+  "auth.login.email": "Correo electrónico o nombre de usuario",
   "auth.login.password": "Contraseña",
   "auth.login.submit": "Iniciar sesión",
   "auth.login.error": "Estas credenciales no coinciden con nuestros registros.",

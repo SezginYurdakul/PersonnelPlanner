@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
+import { isAxiosError } from 'axios';
 import { InstallPrompt } from '../components/InstallPrompt';
 import { completeInvitation } from '../features/auth/api';
 import { SUPPORTED_LOCALES } from '../lib/i18n';
@@ -50,6 +51,12 @@ export function CompletePasswordPage() {
     mutationFn: (values: FormValues) => completeInvitation({ token, ...values }),
     onSuccess: () => setSucceeded(true),
   });
+
+  // Too many attempts says nothing about the link itself, so show the API's own message.
+  const throttledMessage =
+    isAxiosError<{ message?: string }>(mutation.error) && mutation.error.response?.status === 429
+      ? mutation.error.response.data.message
+      : undefined;
 
   async function submit(values: FormValues) {
     await mutation.mutateAsync(values);
@@ -116,7 +123,7 @@ export function CompletePasswordPage() {
             {errors.locale && <p className="mb-2 text-sm text-red-600">{t('complete_invitation.language_placeholder')}</p>}
 
             {mutation.isError && (
-              <p className="mt-2 text-sm text-red-600">{t('complete_invitation.invalid_token')}</p>
+              <p className="mt-2 text-sm text-red-600">{throttledMessage ?? t('complete_invitation.invalid_token')}</p>
             )}
 
             <button
