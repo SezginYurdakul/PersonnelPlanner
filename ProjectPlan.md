@@ -1045,9 +1045,10 @@ This is implemented as a `visibility_scope` field (`own` / `line` / `company`, d
 - an employee with the PWA installed and notifications enabled receives both an email and a push notification when an approved shift affecting them is created, changed, or removed; an employee without the PWA installed still receives the email
 - the schedule view can be installed to a phone's home screen and opened without a browser address bar
 
-### 15.6 Known Issue (Open)
+### 15.6 Approved Plans Only (Resolved 2026-12-20)
 
-- **The employee's week shows assignments of plans that aren't approved yet.** `GET /me/schedule` (`EmployeeScheduleController`) reads every `shift_assignments` row of the week regardless of its schedule's status, so a draft or proposed plan - and every parallel draft of the same week - shows up on the employee's phone before it is approved, and a shift notice (§13b) can be filed against such an assignment. It should read only the approved schedule's assignments (found while checking this document against the code, 2026-11-20).
+- `GET /me/schedule` reads only assignments of an **approved** schedule (and shift notices filed against one): a draft, a proposed plan and every parallel scenario of the same week stay off the employee's phone.
+- Each requested week carries a state: `published` (an approved plan exists - a day without a shift is shown as a day off), `updating` (a plan approved before is unlocked for a correction - its shifts are hidden until it is approved again) or `unplanned` (nothing approved yet). The month calendar shows a day off as "Vrij", an unplanned week striped, an updating week with a refresh mark, and the month's work days, days off and leave days above the grid.
 
 ---
 
@@ -1970,7 +1971,7 @@ Every active employee is listed, the eligible ones first, by `score` then employ
 
 ### 18.7 Employee Self-Service (`/me`)
 
-- `GET /me/schedule` - optional `week_start_date` (default: this week) and `weeks` (1-6, for the month view); answers `visibility_scope`, the `assignments` of the range by that scope, and the employee's own approved `leave_days` and `shift_notices`
+- `GET /me/schedule` - optional `week_start_date` (default: this week) and `weeks` (1-6, for the month view); answers `visibility_scope`, the `weeks` of the range with their state (`published`/`updating`/`unplanned`, §15.6), the approved-plan `assignments` of the range by that scope, and the employee's own approved `leave_days` and `shift_notices`
 - `GET /me/profile`
 - `GET /me/company-settings` - the same settings as `GET /company-settings`; the PWA uses the week start, notice periods and emergency number
 - `GET|POST /me/leave-requests` - own requests; a new one is always Vakantie (§13.6)

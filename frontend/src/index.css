@@ -17,3 +17,9 @@
 body {
   background-color: var(--color-x-cream);
 }
+
+@media print {
+  body {
+    background-color: white;
+  }
+}

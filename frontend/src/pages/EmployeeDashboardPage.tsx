@@ -8,7 +8,7 @@ import { Card } from '../components/ui/Card';
 import { useAuth } from '../features/auth/AuthContext';
 import { fetchMyCompanySettings } from '../features/company-settings/api';
 import { fetchMySchedule } from '../features/employee-schedule/api';
-import { DayStatus, isOnLeave, shiftNoticeFor } from '../features/employee-schedule/DayStatus';
+import { DayStatus, isOnLeave, shiftNoticeFor, weekStateFor } from '../features/employee-schedule/DayStatus';
 import { fetchMyProfile } from '../features/employee-profile/api';
 import { fetchMyLeaveRequests } from '../features/leave/api';
 import { acknowledgeSchedule, fetchMyPendingAcknowledgments } from '../features/schedule-acknowledgments/api';
@@ -67,9 +67,13 @@ export function EmployeeDashboardPage() {
     .filter((request) => request.status === 'approved' && request.end_date >= today)
     .sort((a, b) => a.start_date.localeCompare(b.start_date));
 
-  const todayAssignments = schedule?.assignments?.filter((a) => a.work_date === today) ?? [];
+  // The API answers by visibility scope, so a `line`/`company` account also gets coworkers'
+  // shifts - only the employee's own belong on their "today" card.
+  const todayAssignments =
+    schedule?.assignments?.filter((a) => a.work_date === today && a.employee.id === user?.employee?.id) ?? [];
   const todayOnLeave = schedule ? isOnLeave(schedule.leave_days, today) : false;
   const todayNotice = schedule ? shiftNoticeFor(schedule.shift_notices, today) : undefined;
+  const todayWeekState = weekStateFor(schedule?.weeks ?? [], today);
 
   return (
     <EmployeeAppLayout>
@@ -106,7 +110,7 @@ export function EmployeeDashboardPage() {
         <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
           {t('employee_dashboard.today')}
         </h2>
-        <DayStatus assignments={todayAssignments} onLeave={todayOnLeave} notice={todayNotice} />
+        <DayStatus assignments={todayAssignments} onLeave={todayOnLeave} notice={todayNotice} weekState={todayWeekState} />
       </Card>
 
       <Card className="mb-4">

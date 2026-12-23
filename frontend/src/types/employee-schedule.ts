@@ -29,10 +29,23 @@ export interface EmployeeScheduleShiftNotice {
   status: 'submitted' | 'acknowledged';
 }
 
+/**
+ * Whether a week's plan is out: `published` (approved - a day without a shift is a day off),
+ * `updating` (an approved plan unlocked for a correction, its shifts hidden until approved
+ * again) or `unplanned` (nothing approved yet).
+ */
+export type EmployeeScheduleWeekState = 'published' | 'updating' | 'unplanned';
+
+export interface EmployeeScheduleWeek {
+  week_start_date: string;
+  state: EmployeeScheduleWeekState;
+}
+
 export interface EmployeeSchedule {
   week_start_date: string;
   range_end_date: string;
   visibility_scope: VisibilityScope;
+  weeks: EmployeeScheduleWeek[];
   assignments: EmployeeScheduleAssignment[];
   leave_days: EmployeeScheduleLeaveDay[];
   shift_notices: EmployeeScheduleShiftNotice[];

@@ -29,8 +29,8 @@ export function EmployeeAppLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-x-cream">
-      <header className="flex h-16 items-center justify-between border-b border-x-brown-mid bg-x-brown-dark px-4 text-white">
+    <div className="flex min-h-screen flex-col bg-x-cream print:block print:min-h-0 print:bg-white">
+      <header className="flex h-16 items-center justify-between border-b border-x-brown-mid bg-x-brown-dark px-4 text-white print:hidden">
         <div className="flex items-center space-x-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-x-gold to-x-gold-dark text-sm font-extrabold text-x-brown">
             <i className="fa-solid fa-wheat-awn" />
@@ -59,9 +59,9 @@ export function EmployeeAppLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto p-4 pb-24">{children}</main>
+      <main className="flex-1 overflow-y-auto p-4 pb-24 print:overflow-visible print:p-0">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-x-border bg-white shadow-[0_-1px_6px_rgba(0,0,0,0.06)]">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-x-border bg-white shadow-[0_-1px_6px_rgba(0,0,0,0.06)] print:hidden">
         {tabItems.map((item) => (
           <NavLink
             key={item.to}

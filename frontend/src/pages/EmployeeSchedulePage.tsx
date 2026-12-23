@@ -1,68 +1,74 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { EmployeeAppLayout } from '../components/layout/EmployeeAppLayout';
-import { Card } from '../components/ui/Card';
 import { useAuth } from '../features/auth/AuthContext';
 import { fetchMySchedule } from '../features/employee-schedule/api';
 import { fetchMyCompanySettings } from '../features/company-settings/api';
 import { NotificationPermissionPrompt } from '../features/notifications/NotificationPermissionPrompt';
-import { DayStatus, isOnLeave, shiftNoticeFor } from '../features/employee-schedule/DayStatus';
+import { weekStateFor } from '../features/employee-schedule/DayStatus';
+import { buildDayInfo, countDays } from '../features/employee-schedule/calendarModel';
+import { CalendarLegend, CalendarSidebar } from '../features/employee-schedule/CalendarSidebar';
+import { MonthGrid } from '../features/employee-schedule/MonthGrid';
+import { WeekView } from '../features/employee-schedule/WeekView';
+import { DayDetailModal } from '../features/employee-schedule/DayDetailModal';
 import type { EmployeeScheduleAssignment } from '../types/employee-schedule';
-import type { SlotType } from '../types/lines';
-import { getMonthGridWeeks } from '../lib/week';
+import { getMonthGridWeeks, getWeekStart, isoWeekNumber } from '../lib/week';
 
-const SLOT_STYLES: Record<SlotType, { bg: string; text: string; icon: string }> = {
-  day: { bg: 'bg-amber-100', text: 'text-amber-800', icon: 'fa-sun' },
-  afternoon: { bg: 'bg-orange-100', text: 'text-orange-800', icon: 'fa-cloud-sun' },
-  night: { bg: 'bg-indigo-100', text: 'text-indigo-800', icon: 'fa-moon' },
-};
+type CalendarView = 'month' | 'week';
+
+const VIEW_STORAGE_KEY = 'employee-calendar-view';
+
+// Backgrounds (week stripes, chips) are part of the information, so they print too.
+const PRINT_COLORS = { printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' } as CSSProperties;
 
 export function EmployeeSchedulePage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const myEmployeeId = user?.employee?.id;
+  const employeeName = [user?.employee?.first_name, user?.employee?.last_name].filter(Boolean).join(' ') || user?.name || '';
 
   const { data: companySettings } = useQuery({
     queryKey: ['my-company-settings'],
     queryFn: fetchMyCompanySettings,
   });
 
-  // The first-of-month anchor for whichever month is currently displayed - navigation moves
-  // this by whole months, never individual weeks (ProjectPlan's confirmed month-calendar
-  // view for the employee self-service schedule).
+  const [view, setView] = useState<CalendarView>(() => (localStorage.getItem(VIEW_STORAGE_KEY) === 'week' ? 'week' : 'month'));
+  // The month view moves by whole months, the week view by weeks; each keeps its own anchor.
   const [monthDate, setMonthDate] = useState<string | null>(null);
+  const [weekStart, setWeekStart] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   useEffect(() => {
     if (companySettings && monthDate === null) {
       setMonthDate(dayjs().startOf('month').format('YYYY-MM-DD'));
+      setWeekStart(getWeekStart(companySettings.week_start_day));
     }
   }, [companySettings, monthDate]);
 
-  const weeks = useMemo(
+  const monthWeeks = useMemo(
     () => (companySettings && monthDate ? getMonthGridWeeks(companySettings.week_start_day, dayjs(monthDate)) : []),
     [companySettings, monthDate],
   );
 
-  const gridStart = weeks[0];
+  const rangeStart = view === 'month' ? monthWeeks[0] : (weekStart ?? undefined);
+  const rangeWeeks = view === 'month' ? monthWeeks.length : 1;
 
   const { data: schedule, isLoading } = useQuery({
-    queryKey: ['my-schedule', gridStart, weeks.length],
-    queryFn: () => fetchMySchedule(gridStart, weeks.length),
-    enabled: Boolean(gridStart),
+    queryKey: ['my-schedule', rangeStart, rangeWeeks],
+    queryFn: () => fetchMySchedule(rangeStart as string, rangeWeeks),
+    enabled: Boolean(rangeStart),
   });
 
   const dayLabels = useMemo(
-    () => (gridStart ? Array.from({ length: 7 }, (_, i) => dayjs(gridStart).add(i, 'day').format('ddd')) : []),
-    [gridStart],
+    () => (monthWeeks[0] ? Array.from({ length: 7 }, (_, i) => dayjs(monthWeeks[0]).add(i, 'day').format('dd')) : []),
+    [monthWeeks],
   );
 
-  // Every assignment visible to this account for the grid's date range - for a `line` or
-  // `company` visibility scope this includes coworkers, not just the logged-in employee, so
-  // it must be filtered down to "mine" before it can drive the calendar cells or be treated
-  // as the anchor for "who else is on this shift".
+  // Every assignment visible to this account for the range - for a `line` or `company`
+  // visibility scope this includes coworkers, so it is filtered down to "mine" before it
+  // drives the calendar, and kept whole for the day popup's "who else is on this shift".
   const assignmentsByDate = useMemo(() => {
     const map = new Map<string, EmployeeScheduleAssignment[]>();
     for (const assignment of schedule?.assignments ?? []) {
@@ -84,199 +90,185 @@ export function EmployeeSchedulePage() {
     return map;
   }, [assignmentsByDate, myEmployeeId]);
 
+  const infoFor = (date: string) => buildDayInfo(schedule, myAssignmentsByDate, date);
   const today = dayjs().format('YYYY-MM-DD');
 
-  function changeMonth(offset: number) {
-    setMonthDate((current) => (current ? dayjs(current).add(offset, 'month').format('YYYY-MM-DD') : current));
+  // The counts cover the period on screen: the month's own days (not the neighbouring days
+  // the grid spills into), or the week's seven.
+  const periodDates =
+    view === 'month' && monthDate
+      ? Array.from({ length: dayjs(monthDate).daysInMonth() }, (_, i) => dayjs(monthDate).add(i, 'day').format('YYYY-MM-DD'))
+      : weekStart
+        ? Array.from({ length: 7 }, (_, i) => dayjs(weekStart).add(i, 'day').format('YYYY-MM-DD'))
+        : [];
+  const counts = countDays(schedule ? periodDates : [], infoFor);
+
+  const periodTitle =
+    view === 'month'
+      ? monthDate
+        ? dayjs(monthDate).format('MMMM YYYY')
+        : ''
+      : weekStart
+        ? t('dashboard.planning_calendar.week', { week: isoWeekNumber(weekStart) })
+        : '';
+  const periodSubtitle =
+    view === 'week' && weekStart
+      ? `${dayjs(weekStart).format('D MMM')} – ${dayjs(weekStart).add(6, 'day').format('D MMM YYYY')}`
+      : undefined;
+
+  function move(direction: 1 | -1) {
+    if (view === 'month') {
+      setMonthDate((current) => (current ? dayjs(current).add(direction, 'month').format('YYYY-MM-DD') : current));
+    } else {
+      setWeekStart((current) => (current ? dayjs(current).add(direction * 7, 'day').format('YYYY-MM-DD') : current));
+    }
   }
 
-  function dayCellContent(date: string) {
-    const dayAssignments = myAssignmentsByDate.get(date) ?? [];
-    const onLeave = isOnLeave(schedule?.leave_days ?? [], date);
-    const notice = shiftNoticeFor(schedule?.shift_notices ?? [], date);
+  function goToToday() {
+    if (!companySettings) return;
+    setMonthDate(dayjs().startOf('month').format('YYYY-MM-DD'));
+    setWeekStart(getWeekStart(companySettings.week_start_day));
+  }
 
-    if (onLeave) return <i className="fa-solid fa-umbrella-beach text-emerald-600" />;
-    if (notice) return <i className="fa-solid fa-bell text-amber-600" />;
-    if (dayAssignments.length > 0) {
-      const first = dayAssignments[0];
-      const style = first.shift_pattern ? SLOT_STYLES[first.shift_pattern.slot_type] : null;
-      return (
-        <div className="flex flex-col items-center gap-0.5">
-          <span
-            className={`rounded px-1 py-0.5 text-[9px] font-bold leading-none ${style?.bg ?? 'bg-slate-100'} ${style?.text ?? 'text-slate-600'}`}
-          >
-            {style && <i className={`fa-solid ${style.icon} mr-0.5`} />}
-            {first.line?.code ?? first.starts_at?.slice(0, 5)}
-          </span>
-          {dayAssignments.length > 1 && (
-            <span className="text-[9px] font-semibold text-slate-400">+{dayAssignments.length - 1}</span>
-          )}
-        </div>
+  function switchView(next: CalendarView) {
+    if (next === view || !companySettings) return;
+    if (next === 'week' && monthDate) {
+      // The week to open: this week while looking at this month, else the month's first week.
+      setWeekStart(
+        dayjs(monthDate).isSame(dayjs(), 'month')
+          ? getWeekStart(companySettings.week_start_day)
+          : getWeekStart(companySettings.week_start_day, dayjs(monthDate)),
       );
     }
-    return null;
+    if (next === 'month' && weekStart) {
+      // A week belongs to the month its Thursday falls in, as ISO week numbering has it.
+      setMonthDate(dayjs(weekStart).add(3, 'day').startOf('month').format('YYYY-MM-DD'));
+    }
+    localStorage.setItem(VIEW_STORAGE_KEY, next);
+    setView(next);
   }
 
-  const selectedDayAllAssignments = selectedDate ? (assignmentsByDate.get(selectedDate) ?? []) : [];
-  const selectedAssignments = selectedDate ? (myAssignmentsByDate.get(selectedDate) ?? []) : [];
-  const selectedOnLeave = selectedDate ? isOnLeave(schedule?.leave_days ?? [], selectedDate) : false;
-  const selectedNotice = selectedDate ? shiftNoticeFor(schedule?.shift_notices ?? [], selectedDate) : undefined;
+  // Through the browser's print dialog ("Save as PDF"): one landscape A4 page with just the
+  // calendar, named after the employee and the period.
+  function exportPdf() {
+    setSelectedDate(null);
+    const previousTitle = document.title;
+    document.title = `${employeeName} - ${periodTitle}`;
+    const pageStyle = document.createElement('style');
+    pageStyle.textContent = '@page { size: A4 landscape; margin: 10mm; }';
+    document.head.appendChild(pageStyle);
+    const restore = () => {
+      document.title = previousTitle;
+      pageStyle.remove();
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    window.print();
+  }
 
-  // For each of my own shifts that day, who else shares the same line + shift, and who is
-  // leading that shift (a shift lead's assignment carries a real line_id purely to resolve
-  // hours, so it's matched on work_date + shift_pattern only, never on line).
-  const shiftGroups = selectedAssignments
-    .filter((mine) => mine.shift_pattern)
-    .map((mine) => {
-      const coworkers = selectedDayAllAssignments.filter(
-        (a) =>
-          a.employee.id !== myEmployeeId &&
-          a.role?.attachment_type !== 'shift_lead' &&
-          a.line?.id === mine.line?.id &&
-          a.shift_pattern?.id === mine.shift_pattern?.id,
-      );
-      const leadsById = new Map<number, EmployeeScheduleAssignment>();
-      for (const a of selectedDayAllAssignments) {
-        if (a.role?.attachment_type === 'shift_lead' && a.shift_pattern?.id === mine.shift_pattern?.id) {
-          leadsById.set(a.employee.id, a);
-        }
-      }
-      return { mine, coworkers, leads: Array.from(leadsById.values()) };
-    });
+  const selected = selectedDate ? infoFor(selectedDate) : null;
 
   return (
     <EmployeeAppLayout>
       <NotificationPermissionPrompt />
 
-      <div className="mb-3 flex items-center justify-between">
-        <button type="button" disabled={!monthDate} onClick={() => changeMonth(-1)} className="rounded-lg p-2 text-x-brown hover:bg-white">
-          <i className="fa-solid fa-chevron-left" />
-        </button>
-        <h1 className="text-sm font-extrabold text-x-brown">{monthDate ? dayjs(monthDate).format('MMMM YYYY') : ''}</h1>
-        <button type="button" disabled={!monthDate} onClick={() => changeMonth(1)} className="rounded-lg p-2 text-x-brown hover:bg-white">
-          <i className="fa-solid fa-chevron-right" />
-        </button>
-      </div>
+      <div
+        className="mx-auto max-w-6xl overflow-hidden rounded-2xl border border-x-border bg-white shadow-sm lg:flex lg:rounded-3xl print:max-w-none print:shadow-none"
+        style={PRINT_COLORS}
+      >
+        <CalendarSidebar
+          eyebrow={t('employee_schedule.my_schedule')}
+          title={periodTitle}
+          subtitle={periodSubtitle}
+          printName={employeeName}
+          previousLabel={view === 'month' ? t('employee_schedule.previous_month') : t('employee_schedule.previous_week')}
+          nextLabel={view === 'month' ? t('employee_schedule.next_month') : t('employee_schedule.next_week')}
+          onPrevious={() => move(-1)}
+          onNext={() => move(1)}
+          counts={counts}
+          loading={isLoading || !schedule}
+        />
 
-      <div className="mb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-slate-500">
-        {(Object.keys(SLOT_STYLES) as SlotType[]).map((slot) => (
-          <span key={slot} className="inline-flex items-center gap-1">
-            <span className={`inline-flex h-3.5 w-3.5 items-center justify-center rounded ${SLOT_STYLES[slot].bg} ${SLOT_STYLES[slot].text}`}>
-              <i className={`fa-solid ${SLOT_STYLES[slot].icon} text-[8px]`} />
-            </span>
-            {t(`shift_pattern_groups.slot.${slot}`)}
-          </span>
-        ))}
-      </div>
-
-      {isLoading ? (
-        <p className="text-sm text-slate-500">{t('common.loading')}</p>
-      ) : (
-        <Card className="p-2">
-          <div className="grid grid-cols-7 gap-1">
-            {dayLabels.map((label) => (
-              <div key={label} className="pb-1 text-center text-[10px] font-bold uppercase text-slate-400">
-                {label}
-              </div>
-            ))}
-            {weeks.map((weekStart) =>
-              Array.from({ length: 7 }, (_, i) => dayjs(weekStart).add(i, 'day').format('YYYY-MM-DD')).map((date) => {
-                const inCurrentMonth = dayjs(date).month() === dayjs(monthDate).month();
-                const isToday = date === today;
-
-                return (
+        <section className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-b border-x-border px-3 py-3 sm:justify-between sm:px-5 lg:px-6 lg:py-4 print:py-2">
+            <p className="hidden text-sm text-slate-500 sm:block">
+              {t('employee_nav.schedule')}
+              <span className="mx-2 text-slate-300">/</span>
+              <span className="font-bold text-x-brown">{t('employee_schedule.calendar_title')}</span>
+            </p>
+            <div className="flex items-center gap-2 print:hidden">
+              <ToolbarButton onClick={goToToday}>{t('employee_schedule.today')}</ToolbarButton>
+              <div className="flex overflow-hidden rounded-xl border border-x-border bg-white shadow-sm">
+                {(['month', 'week'] as const).map((option) => (
                   <button
-                    key={date}
+                    key={option}
                     type="button"
-                    onClick={() => setSelectedDate(date)}
-                    className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg border text-xs ${
-                      isToday
-                        ? 'border-x-gold bg-x-warmbg ring-1 ring-x-gold/40'
-                        : inCurrentMonth
-                          ? 'border-transparent hover:bg-x-warmbg'
-                          : 'border-transparent opacity-30'
+                    onClick={() => switchView(option)}
+                    aria-pressed={view === option}
+                    className={`px-3 py-2 text-xs font-bold transition first:border-r first:border-x-border sm:px-4 ${
+                      view === option ? 'bg-x-warmbg text-x-brown' : 'text-slate-500 hover:bg-x-cream hover:text-x-brown'
                     }`}
                   >
-                    <span className={`font-semibold ${inCurrentMonth ? 'text-x-brown' : 'text-slate-400'}`}>
-                      {dayjs(date).format('D')}
-                    </span>
-                    {dayCellContent(date)}
+                    {option === 'month' ? t('employee_schedule.view_month') : t('employee_schedule.view_week')}
                   </button>
-                );
-              }),
-            )}
-          </div>
-        </Card>
-      )}
-
-      {selectedDate && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={() => setSelectedDate(null)}>
-          <div
-            className="max-h-[80vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-x-border bg-white p-4 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-x-brown">
-                {dayjs(selectedDate).format('dddd D MMMM')}
-                {selectedDate === today && (
-                  <span className="ml-2 rounded-full bg-x-gold px-2 py-0.5 text-[10px] font-bold text-x-brown">
-                    {t('employee_schedule.today')}
-                  </span>
-                )}
-              </h3>
-              <button type="button" onClick={() => setSelectedDate(null)} className="text-slate-400 hover:text-slate-600">
-                <i className="fa-solid fa-xmark" />
-              </button>
-            </div>
-
-            <DayStatus assignments={selectedAssignments} onLeave={selectedOnLeave} notice={selectedNotice} />
-
-            {shiftGroups.map((group, index) => (
-              <div key={group.mine.id} className={index === 0 ? 'mt-4 border-t border-x-border pt-3' : 'mt-3 border-t border-x-border pt-3'}>
-                {group.mine.shift_pattern && (
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">
-                    {group.mine.line?.name} · {t(`shift_pattern_groups.slot.${group.mine.shift_pattern.slot_type}`)}
-                  </p>
-                )}
-
-                <div className="mb-2">
-                  <p className="mb-1 text-xs font-bold text-slate-500">{t('employee_schedule.shift_leads')}</p>
-                  {group.leads.length > 0 ? (
-                    <ul className="space-y-0.5">
-                      {group.leads.map((lead) => (
-                        <li key={lead.employee.id} className="text-sm text-x-brown">
-                          <i className="fa-solid fa-star mr-1.5 text-x-gold-dark" />
-                          {lead.employee.first_name} {lead.employee.last_name}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-slate-400">{t('employee_schedule.no_data')}</p>
-                  )}
-                </div>
-
-                <div>
-                  <p className="mb-1 text-xs font-bold text-slate-500">{t('employee_schedule.also_working')}</p>
-                  {group.coworkers.length > 0 ? (
-                    <ul className="space-y-0.5">
-                      {group.coworkers.map((coworker) => (
-                        <li key={coworker.id} className="flex items-center justify-between text-sm text-slate-600">
-                          <span>
-                            {coworker.employee.first_name} {coworker.employee.last_name}
-                          </span>
-                          <span className="text-slate-400">{coworker.role?.name}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-slate-400">{t('employee_schedule.no_data')}</p>
-                  )}
-                </div>
+                ))}
               </div>
-            ))}
+              <ToolbarButton onClick={exportPdf} title={t('employee_schedule.export_pdf')}>
+                <i className="fa-solid fa-file-pdf sm:mr-1.5" />
+                <span className="hidden sm:inline">{t('employee_schedule.export_pdf')}</span>
+              </ToolbarButton>
+            </div>
           </div>
-        </div>
+
+          {view === 'month' && monthDate ? (
+            <MonthGrid
+              weeks={monthWeeks}
+              monthDate={monthDate}
+              today={today}
+              dayLabels={dayLabels}
+              infoFor={infoFor}
+              weekStateOf={(start) => weekStateFor(schedule?.weeks ?? [], start)}
+              showWeekStates={Boolean(schedule)}
+              onSelect={setSelectedDate}
+            />
+          ) : view === 'week' && weekStart ? (
+            <WeekView weekStart={weekStart} today={today} infoFor={infoFor} onSelect={setSelectedDate} />
+          ) : null}
+
+          {/* On paper the sidebar has no room for the legend, so it goes under the calendar. */}
+          <div className="hidden px-3 pb-3 print:block">
+            <CalendarLegend />
+          </div>
+        </section>
+      </div>
+
+      <div className="mx-auto mt-4 max-w-6xl lg:hidden print:hidden">
+        <CalendarLegend />
+      </div>
+
+      {selectedDate && selected && (
+        <DayDetailModal
+          date={selectedDate}
+          info={selected}
+          dayAssignments={assignmentsByDate.get(selectedDate) ?? []}
+          myEmployeeId={myEmployeeId}
+          isToday={selectedDate === today}
+          onClose={() => setSelectedDate(null)}
+        />
       )}
     </EmployeeAppLayout>
+  );
+}
+
+function ToolbarButton({ onClick, title, children }: { onClick: () => void; title?: string; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className="rounded-xl border border-x-border bg-white px-3 py-2 text-xs font-bold text-x-brown shadow-sm transition hover:bg-x-warmbg sm:px-4"
+    >
+      {children}
+    </button>
   );
 }

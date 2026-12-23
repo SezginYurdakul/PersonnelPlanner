@@ -1,8 +1,11 @@
+import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import type {
   EmployeeScheduleAssignment,
   EmployeeScheduleLeaveDay,
   EmployeeScheduleShiftNotice,
+  EmployeeScheduleWeek,
+  EmployeeScheduleWeekState,
 } from '../../types/employee-schedule';
 
 export function isOnLeave(leaveDays: EmployeeScheduleLeaveDay[], date: string): boolean {
@@ -19,18 +22,33 @@ export function shiftNoticeFor(
 }
 
 /**
- * One day's full status (on leave / reported sick-or-late / shift list / day off) - shared
- * between the month calendar's day-detail popup and the dashboard's "today" card, so the
- * four-way "what does this day look like" logic lives in exactly one place.
+ * The state of the week `date` falls in - `unplanned` for a date outside the weeks the API
+ * answered for, so a missing week never reads as a day off.
+ */
+export function weekStateFor(weeks: EmployeeScheduleWeek[], date: string): EmployeeScheduleWeekState {
+  const week = weeks.find(
+    (w) => w.week_start_date <= date && dayjs(w.week_start_date).add(7, 'day').format('YYYY-MM-DD') > date,
+  );
+  return week?.state ?? 'unplanned';
+}
+
+/**
+ * One day's full status (on leave / reported sick-or-late / shift list / day off / week not
+ * planned yet) - shared between the month calendar's day-detail popup and the dashboard's
+ * "today" card, so the "what does this day look like" logic lives in exactly one place.
+ * Approved leave shows even in a week that isn't planned yet; "day off" only in a published
+ * week, since anywhere else no shift just means the plan isn't out.
  */
 export function DayStatus({
   assignments,
   onLeave,
   notice,
+  weekState,
 }: {
   assignments: EmployeeScheduleAssignment[];
   onLeave: boolean;
   notice: EmployeeScheduleShiftNotice | undefined;
+  weekState: EmployeeScheduleWeekState;
 }) {
   const { t } = useTranslation();
 
@@ -73,5 +91,28 @@ export function DayStatus({
     );
   }
 
-  return <p className="text-sm text-slate-400">{t('employee_schedule.day_off')}</p>;
+  if (weekState === 'unplanned') {
+    return (
+      <p className="text-sm text-slate-500">
+        <i className="fa-solid fa-hourglass-half mr-1.5 text-slate-400" />
+        {t('employee_schedule.not_planned')}
+      </p>
+    );
+  }
+
+  if (weekState === 'updating') {
+    return (
+      <p className="text-sm text-amber-700">
+        <i className="fa-solid fa-arrows-rotate mr-1.5" />
+        {t('employee_schedule.plan_updating')}
+      </p>
+    );
+  }
+
+  return (
+    <p className="text-sm font-semibold text-slate-600">
+      <i className="fa-solid fa-mug-hot mr-1.5 text-slate-400" />
+      {t('employee_schedule.day_off')}
+    </p>
+  );
 }

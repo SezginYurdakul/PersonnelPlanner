@@ -44,9 +44,9 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         $crossesMidnight = false;
 
         if ($role?->isStation()) {
-            $this->assertNoStationOverlap($employee, $data->workDate, $start, $end, $crossesMidnight, null);
+            $this->assertNoStationOverlap($employee, $schedule, $data->workDate, $start, $end, $crossesMidnight, null);
         } elseif ($role?->attachment_type === 'flexible') {
-            $this->assertNoFlexibleOverlap($employee, $data->workDate, $start, $end, null);
+            $this->assertNoFlexibleOverlap($employee, $schedule, $data->workDate, $start, $end, null);
         } elseif ($role?->isSecondaryTask() && ! in_array($role->attachment_type, ['line', 'shift_lead', 'flexible'], true)) {
             $this->assertSecondaryTaskHasStation($employee, $schedule, $data->workDate, $start, $end);
         }
@@ -74,6 +74,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         if ($role?->isStation()) {
             $this->assertNoStationOverlap(
                 $employee,
+                $assignment->schedule,
                 $data->workDate,
                 $data->startsAt,
                 $data->endsAt,
@@ -81,7 +82,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
                 $assignment->id,
             );
         } elseif ($role?->attachment_type === 'flexible') {
-            $this->assertNoFlexibleOverlap($employee, $data->workDate, $data->startsAt, $data->endsAt, $assignment->id);
+            $this->assertNoFlexibleOverlap($employee, $assignment->schedule, $data->workDate, $data->startsAt, $data->endsAt, $assignment->id);
         } elseif ($role?->isSecondaryTask() && ! in_array($role->attachment_type, ['line', 'shift_lead', 'flexible'], true)) {
             $this->assertSecondaryTaskHasStation($employee, $assignment->schedule, $data->workDate, $data->startsAt, $data->endsAt);
         }
@@ -103,6 +104,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         if ($role?->isStation()) {
             $this->assertNoStationOverlap(
                 $assignment->employee,
+                $assignment->schedule,
                 Carbon::parse($data->workDate),
                 $assignment->starts_at,
                 $assignment->ends_at,
@@ -112,6 +114,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         } elseif ($role?->attachment_type === 'flexible') {
             $this->assertNoFlexibleOverlap(
                 $assignment->employee,
+                $assignment->schedule,
                 Carbon::parse($data->workDate),
                 $assignment->starts_at,
                 $assignment->ends_at,
@@ -258,8 +261,14 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         }
     }
 
+    /**
+     * Overlaps are only checked within the same schedule: two schedules for the same week are
+     * alternative scenarios (only one can ever be approved), so a person holding a station in
+     * one scenario is free to be planned at the same time in another.
+     */
     private function assertNoStationOverlap(
         Employee $employee,
+        Schedule $schedule,
         Carbon|string $workDate,
         ?string $start,
         ?string $end,
@@ -269,6 +278,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         $workDate = $workDate instanceof Carbon ? $workDate->format('Y-m-d') : $workDate;
 
         $candidates = ShiftAssignment::query()
+            ->where('schedule_id', $schedule->id)
             ->where('employee_id', $employee->id)
             ->where('work_date', $workDate)
             ->when($excludingAssignmentId, fn ($q) => $q->where('id', '!=', $excludingAssignmentId))
@@ -294,10 +304,12 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
      * no fixed shift pattern - its only overlap concern is against ANOTHER flexible
      * assignment for the same employee/day (two conflicting free time ranges), never
      * against a station: a Production Lead's flexible hours are allowed to coexist with a
-     * station shift on the same day without conflict, per the confirmed design.
+     * station shift on the same day without conflict, per the confirmed design. Like the
+     * station check, it only looks within the same schedule (scenario).
      */
     private function assertNoFlexibleOverlap(
         Employee $employee,
+        Schedule $schedule,
         Carbon|string $workDate,
         ?string $start,
         ?string $end,
@@ -306,6 +318,7 @@ final class ShiftAssignmentService implements ShiftAssignmentServiceContract
         $workDate = $workDate instanceof Carbon ? $workDate->format('Y-m-d') : $workDate;
 
         $candidates = ShiftAssignment::query()
+            ->where('schedule_id', $schedule->id)
             ->where('employee_id', $employee->id)
             ->where('work_date', $workDate)
             ->when($excludingAssignmentId, fn ($q) => $q->where('id', '!=', $excludingAssignmentId))

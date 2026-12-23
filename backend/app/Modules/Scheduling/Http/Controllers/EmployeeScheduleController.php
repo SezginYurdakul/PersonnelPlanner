@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\CompanySettings\Models\CompanySetting;
 use App\Modules\Leave\Models\LeaveRequest;
 use App\Modules\Scheduling\Http\Resources\EmployeeScheduleDayResource;
+use App\Modules\Scheduling\Models\Schedule;
 use App\Modules\Scheduling\Models\ShiftAssignment;
 use App\Modules\ShiftNotices\Models\ShiftNotice;
 use App\Modules\Staff\Support\ResolvesAuthenticatedEmployee;
@@ -18,6 +19,11 @@ use Illuminate\Support\Carbon;
  * assignment. This endpoint resolves the authenticated employee, applies their
  * visibility_scope server-side, and folds in that week's approved leave / shift-notice
  * state so vacation/sick days render correctly.
+ *
+ * Only an approved schedule is real to employees (ProjectPlan.md §15.6): drafts and
+ * parallel scenarios never reach the phone. Each requested week also says whether it is
+ * published (a day without a shift is a day off), being corrected (an approved plan
+ * unlocked for changes - its shifts are hidden until it is approved again) or not planned.
  */
 class EmployeeScheduleController extends Controller
 {
@@ -37,9 +43,12 @@ class EmployeeScheduleController extends Controller
         $weeks = max(1, min(6, $request->integer('weeks', 1)));
         $weekEnd = $weekStart->copy()->addDays($weeks * 7 - 1)->endOfDay();
 
+        $approved = fn ($query) => $query->where('status', Schedule::STATUS_APPROVED);
+
         $ownAssignments = ShiftAssignment::query()
             ->where('employee_id', $employee->id)
             ->whereBetween('work_date', [$weekStart, $weekEnd])
+            ->whereHas('schedule', $approved)
             ->get();
 
         $visibilityScope = $request->user()->visibility_scope;
@@ -47,10 +56,12 @@ class EmployeeScheduleController extends Controller
         $assignments = match ($visibilityScope) {
             'company' => ShiftAssignment::query()
                 ->whereBetween('work_date', [$weekStart, $weekEnd])
+                ->whereHas('schedule', $approved)
                 ->with(['employee', 'line', 'role', 'shiftPattern'])
                 ->get(),
             'line' => ShiftAssignment::query()
                 ->whereBetween('work_date', [$weekStart, $weekEnd])
+                ->whereHas('schedule', $approved)
                 ->whereIn('line_id', $ownAssignments->pluck('line_id')->filter()->unique())
                 ->with(['employee', 'line', 'role', 'shiftPattern'])
                 ->get(),
@@ -66,8 +77,8 @@ class EmployeeScheduleController extends Controller
 
         $shiftNotices = ShiftNotice::query()
             ->where('employee_id', $employee->id)
-            ->whereHas('shiftAssignment', function ($query) use ($weekStart, $weekEnd) {
-                $query->whereBetween('work_date', [$weekStart, $weekEnd]);
+            ->whereHas('shiftAssignment', function ($query) use ($weekStart, $weekEnd, $approved) {
+                $query->whereBetween('work_date', [$weekStart, $weekEnd])->whereHas('schedule', $approved);
             })
             ->with('shiftAssignment:id,work_date')
             ->get(['id', 'shift_assignment_id', 'type', 'delay_minutes', 'status']);
@@ -76,6 +87,7 @@ class EmployeeScheduleController extends Controller
             'week_start_date' => $weekStart->toDateString(),
             'range_end_date' => $weekEnd->toDateString(),
             'visibility_scope' => $visibilityScope,
+            'weeks' => $this->weekStates($weekStart, $weeks),
             'assignments' => EmployeeScheduleDayResource::collection($assignments),
             'leave_days' => $leaveRequests->map(fn (LeaveRequest $leaveRequest) => [
                 'start_date' => $leaveRequest->start_date?->toDateString(),
@@ -88,5 +100,33 @@ class EmployeeScheduleController extends Controller
                 'status' => $notice->status,
             ]),
         ]);
+    }
+
+    /**
+     * @return array<int, array{week_start_date: string, state: string}>
+     */
+    private function weekStates(Carbon $weekStart, int $weeks): array
+    {
+        // A schedule covers the seven days from its own week_start_date, which normally
+        // matches a requested week exactly; matching on overlap keeps an older schedule
+        // visible if the company's week-start day has changed since.
+        $schedules = Schedule::query()
+            ->whereBetween('week_start_date', [$weekStart->copy()->subDays(6), $weekStart->copy()->addDays($weeks * 7 - 1)])
+            ->where(fn ($query) => $query->where('status', Schedule::STATUS_APPROVED)->orWhere('was_approved_before', true))
+            ->get(['week_start_date', 'status']);
+
+        return collect(range(0, $weeks - 1))->map(function (int $offset) use ($weekStart, $schedules) {
+            $start = $weekStart->copy()->addWeeks($offset);
+            $overlapping = $schedules->filter(fn (Schedule $schedule) => $schedule->week_start_date->gt($start->copy()->subDays(7))
+                && $schedule->week_start_date->lt($start->copy()->addDays(7)));
+
+            $state = match (true) {
+                $overlapping->contains('status', Schedule::STATUS_APPROVED) => 'published',
+                $overlapping->isNotEmpty() => 'updating',
+                default => 'unplanned',
+            };
+
+            return ['week_start_date' => $start->toDateString(), 'state' => $state];
+        })->all();
     }
 }

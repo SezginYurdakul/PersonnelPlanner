@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\CompanySettings\Models\CompanySetting;
+use App\Modules\Lines\Models\SchedulingRole;
 use App\Modules\Scheduling\Exceptions\RosterPlannerUnavailableException;
 use App\Modules\Scheduling\Models\Schedule;
 use App\Modules\Scheduling\Models\ShiftAssignment;
@@ -170,6 +171,47 @@ class GenerateScheduleTest extends TestCase
         $openShifts = app(MandatoryCoverageChecker::class)->unresolvedBlockingSlots($schedule)->map(fn ($slot) => $slot->workDate->format('Y-m-d').$slot->shiftPattern->slot_type)->unique();
         $this->assertCount(11, $secondLeads);
         $this->assertCount(1, $secondLeads->diff($openShifts), 'every other second lead on a shift with an open station');
+    }
+
+    public function test_generates_a_second_scenario_for_a_week_that_already_has_an_approved_plan(): void
+    {
+        config(['planner.url' => 'http://planner.test']);
+        Http::fake(['planner.test/plan' => fn (Request $request) => Http::response($this->simplePlan($request->data()))]);
+
+        // A flexible-hours role is copied from last week's approved plan onto each weekday.
+        $management = SchedulingRole::create(['name' => 'Production management', 'role_kind' => SchedulingRole::KIND_SECONDARY_TASK, 'attachment_type' => 'flexible', 'requires_coverage' => false, 'min_headcount' => 1, 'is_active' => true]);
+        $manager = $this->person('Manager', 40);
+        $sunday = Carbon::parse(self::WEEK);
+        $lastWeek = Schedule::create(['week_start_date' => $sunday->copy()->subWeek()->toDateString(), 'status' => Schedule::STATUS_APPROVED, 'created_by' => User::factory()->create()->id]);
+        ShiftAssignment::create(['schedule_id' => $lastWeek->id, 'employee_id' => $manager->id, 'line_id' => $this->lines['l1']->id, 'role_id' => $management->id, 'work_date' => $sunday->copy()->subWeek()->toDateString(), 'starts_at' => '08:00', 'ends_at' => '16:00', 'status' => ShiftAssignment::STATUS_CONFIRMED, 'source' => ShiftAssignment::SOURCE_AUTO_SUGGESTED]);
+
+        $approved = $this->generateWeek(self::WEEK);
+        $approved->update(['status' => Schedule::STATUS_APPROVED]);
+
+        // Same planner answer, so the same people on the same stations and hours: the two
+        // scenarios are alternatives, not one person booked twice.
+        $scenario = $this->generateWeek(self::WEEK);
+
+        $this->assertNotSame($approved->id, $scenario->id);
+        $stations = fn (Schedule $schedule) => ShiftAssignment::query()->where('schedule_id', $schedule->id)->whereHas('role', fn ($q) => $q->where('role_kind', SchedulingRole::KIND_STATION))->count();
+        $this->assertGreaterThan(0, $stations($approved));
+        $this->assertSame($stations($approved), $stations($scenario));
+        foreach ([$approved, $scenario] as $schedule) {
+            $this->assertTrue(ShiftAssignment::query()->where('schedule_id', $schedule->id)->where('role_id', $management->id)->where('employee_id', $manager->id)->whereDate('work_date', $sunday)->exists(), "schedule {$schedule->id} copies last week's production management");
+        }
+    }
+
+    public function test_still_refuses_two_overlapping_flexible_assignments_in_one_schedule(): void
+    {
+        $management = SchedulingRole::create(['name' => 'Production management', 'role_kind' => SchedulingRole::KIND_SECONDARY_TASK, 'attachment_type' => 'flexible', 'requires_coverage' => false, 'min_headcount' => 1, 'is_active' => true]);
+        $admin = $this->admin();
+        $schedule = Schedule::create(['week_start_date' => self::WEEK, 'status' => Schedule::STATUS_DRAFT, 'created_by' => $admin->id]);
+        $payload = ['schedule_id' => $schedule->id, 'employee_id' => $this->people['Winfred']->id, 'line_id' => $this->lines['l1']->id, 'role_id' => $management->id, 'work_date' => self::WEEK, 'starts_at' => '08:00', 'ends_at' => '16:00'];
+
+        $this->actingAs($admin)->postJson('/api/v1/shift-assignments', $payload)->assertOk();
+        $this->actingAs($admin)->postJson('/api/v1/shift-assignments', [...$payload, 'starts_at' => '12:00', 'ends_at' => '18:00'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('employee_id');
     }
 
     public function test_refuses_when_the_planner_is_down_and_leaves_the_draft_alone(): void
