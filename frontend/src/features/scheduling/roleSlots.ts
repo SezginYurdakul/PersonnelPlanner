@@ -1,7 +1,8 @@
 import type { SchedulingRole, SlotType } from '../../types/lines';
 
-// Same top-to-bottom order as the schedule grid's rows.
-const SLOT_ROWS: SlotType[] = ['night', 'day', 'afternoon'];
+// The schedule grid's rows, and the generate form's: each day in time order (00-08, 08-16,
+// 16-24), so the week runs from Sunday night to Saturday afternoon.
+export const SLOT_ROWS: SlotType[] = ['night', 'day', 'afternoon'];
 
 // "roleId|isoDayOfWeek|slotType" - "*" for a flexible-hours role's whole day.
 export function roleSlotKey(roleId: number, isoDay: number, slotType: SlotType | null): string {
